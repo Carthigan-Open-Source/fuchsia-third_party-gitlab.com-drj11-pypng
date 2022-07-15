@@ -88,7 +88,7 @@ documentation which was bundled into an `sdist`.
 
 Upload to PyPI:
 
-    pip -m twine upload *.whl
+    python -m twine upload *.whl
 
 (If it complains about "you must be identified" then use
 "python setup.py register" first; unlikely to work since i
