@@ -1,18 +1,34 @@
-Release Procedure
-=================
+# PyPNG Release Procedure
+
+## Overview
 
 These modified instructions have not yet been tested.
 
-We build a wheel file (with `pip`),
-then upload it to PyPI (with `twine`).
+With `pip`, we build a _wheel_ file and a source distribution
+`.tar.gz`.
+With `twine` we upload those to PyPI and the GitLab project
+repository.
+
+## Tool Prerequisites
 
 You'll need `pip` and `twine`.
+
 This document cannot describe any detailed method for installing `pip`,
 but I recommend using `conda` or `brew` to get Python and pip
 together.
+
 `twine` can be installed with `python -m pip install twine`.
 
+## Release procedure
+
 At top-level...
+
+Choose the next version number.
+As of 2022 this of the form: 0.CCYYMMDD.z
+
+Thus in x.y.z notation: x is 0; y is the 8-digit ISO 8601 data;
+z is the patch number (typically 0, unless you make more than
+one release a day).
 
 Edit ``code/png.py`` and ``setup.cfg`` for new version number.
 Then ``git commit`` this.
@@ -69,10 +85,17 @@ documentation which was bundled into an `sdist`.
 
 Upload to PyPI:
 
-    twine upload *.whl
+    pip -m twine upload *.whl
 
 (If it complains about "you must be identified" then use
 "python setup.py register" first; unlikely to work since i
 deleted setup.py)
 
+## Record Release
+
 Make a record in ``release/index.txt``
+
+Consider adding dist artefacts to `dist` branch
+
+
+# END
