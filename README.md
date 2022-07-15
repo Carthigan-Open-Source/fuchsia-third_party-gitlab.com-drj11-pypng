@@ -31,9 +31,15 @@ It requires Python 3.5 or any compatible higher version.
 
 To install PyPNG package via pip use:
 
-    python -m pip install git+https://gitlab.com/drj11/pypng@pypng-0.0.21
+    python -m pip install git+https://gitlab.com/drj11/pypng@pypng-0.20220715.0
 
-You can also use `setuptools` to install from source;
+After install use
+
+    `import png`
+
+to access the `png` module in your Python program.
+
+You can also install from source using `setuptools`.
 PyPNG uses `setup.cfg` and `pyproject.toml` to record its
 configuration.
 
@@ -43,9 +49,6 @@ version of `pip`:
 `cd` into the directory and execute the command:
 
     python -m pip install .
-
-The `png` module will be installed;
-`import png` will allow you to use it from your Python programs.
 
 PyPNG is so simple, that you don't need installation tools.
 You can copy `code/png.py` wherever you like.
@@ -63,6 +66,8 @@ your current directory:
 
 
 ### Release (the next)
+
+### Release 0.20220715.0
 
 Development moved to gitlab: https://gitlab.com/drj11/pypng
 
