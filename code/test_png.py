@@ -1241,7 +1241,10 @@ class Test(unittest.TestCase):
     # scripts in test directory
 
     def test_test_dir(self):
-        """Runs each executable in the test directory."""
+        """
+        Runs each executable in the test directory
+        as a subTest.
+        """
 
         test_path = os.path.join(os.path.dirname(__file__), "test")
 
@@ -1261,10 +1264,9 @@ class Test(unittest.TestCase):
             if not os.access(path, os.X_OK):
                 # Skip non-executables (probably fixtures?)
                 continue
-            status = os.system(path)
-            runs.append((path, status))
-        failed_runs = [run for run in runs if run[1]]
-        self.assertEqual(failed_runs, [])
+            with self.subTest(target=path):
+                status = os.system(path)
+                self.assertEqual(status, 0)
 
 
 def read_modify_chunks(modify_chunk):
