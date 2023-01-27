@@ -15,13 +15,13 @@
 #   nosetests .
 
 import glob
-# https://docs.python.org/3.7/library/io.html
+# https://docs.python.org/3.5/library/io.html
 import io
 import itertools
 import os
 import sys
 
-# http://www.python.org/doc/2.4.4/lib/module-unittest.html
+# https://docs.python.org/3.5/library/unittest.html
 import unittest
 import zlib
 
