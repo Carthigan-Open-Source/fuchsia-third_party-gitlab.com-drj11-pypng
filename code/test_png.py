@@ -1264,7 +1264,7 @@ class Test(unittest.TestCase):
             status = os.system(path)
             runs.append((path, status))
         failed_runs = [run for run in runs if run[1]]
-        self.assertTrue(len(failed_runs) == 0, msg="%r failed" % failed_runs)
+        self.assertEqual(failed_runs, [])
 
 
 def read_modify_chunks(modify_chunk):

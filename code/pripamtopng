@@ -5,6 +5,7 @@
 # Python Raster Image PAM to PNG
 
 import array
+import math
 import struct
 import sys
 
@@ -223,6 +224,42 @@ def scan_rows_from_file_plain(infile, width, height, planes):
     # Diagnostic here for early EOF?
 
 
+def convert_pbm_binary(w, infile, outfile):
+    """
+    Convert a binary PBM file containing raw bitmap data into
+    a PNG file using the writer object `w`.
+    Only works for binary PBM files which use a different
+    (bit-packed) format and encoding (0 = white) to PGM
+    and the other NetPBM formats.
+
+    pixels are packed into bytes with the leftmost pixel going to
+    the most significant bit in a byte. Bytes are sequenced
+    left-to-right. A row is a whole number of bytes;
+    if the image width is not a multiple of 8,
+    the last byte will have some of its least significant bits
+    unused.
+    """
+
+    # https://web.archive.org/web/20220823133647/https://netpbm.sourceforge.net/doc/pbm.html
+    bytes_per_row = int(math.ceil(w.width / 8))
+
+    def line():
+        bs = infile.read(bytes_per_row)
+        vs = array.array("B")
+        for i in range(w.width):
+            bytei, biti = divmod(i, 8)
+            biti = 7 - biti
+            v = 1 - ((bs[bytei] >> biti) & 1)
+            vs.append(v)
+        return vs
+
+    def rows():
+        for y in range(w.height):
+            yield line()
+
+    w.write(outfile, rows())
+
+
 def convert_pnm_binary(w, infile, outfile):
     """
     Convert a PNM file containing raw pixel data into
@@ -309,7 +346,7 @@ def main(argv=None):
     # Encode PNM to PNG
     format, width, height, depth, maxval = read_pnm_header(infile)
 
-    ok_formats = (b"P2", b"P5", b"P6", b"P7")
+    ok_formats = (b"P2", b"P4", b"P5", b"P6", b"P7")
     if format not in ok_formats:
         raise NotImplementedError("file format %s not supported" % format)
 
@@ -343,6 +380,8 @@ def main(argv=None):
     plain = format in (b"P1", b"P2", b"P3")
     if plain:
         convert_pnm_plain(writer, infile, outfile)
+    elif format == b"P4":
+        convert_pbm_binary(writer, infile, outfile)
     else:
         convert_pnm_binary(writer, infile, outfile)
 

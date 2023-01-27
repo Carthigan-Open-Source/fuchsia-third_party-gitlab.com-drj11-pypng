@@ -67,6 +67,12 @@ your current directory:
 
 ### Release (the next)
 
+`pripamtopng` is upgraded to handle NetPBM binary PBM files
+(the plain version of PBM is still unsupported,
+probably because the author finds that 0=white convention
+annoying).
+
+
 ### Release 0.20220715.0
 
 Development moved to gitlab: https://gitlab.com/drj11/pypng
