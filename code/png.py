@@ -175,12 +175,12 @@ import collections
 import io   # For io.BytesIO
 import itertools
 import math
-# http://www.python.org/doc/2.4.4/lib/module-operator.html
+# https://docs.python.org/3.5/library/operator.html
 import operator
 import re
 import struct
 import sys
-# http://www.python.org/doc/2.4.4/lib/module-warnings.html
+# https://docs.python.org/3.5/library/warnings.html
 import warnings
 import zlib
 
