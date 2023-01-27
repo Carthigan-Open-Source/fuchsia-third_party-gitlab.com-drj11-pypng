@@ -73,7 +73,7 @@ def mycallersname():
     be determined.
     """
 
-    # http://docs.python.org/library/inspect.html#the-interpreter-stack
+    # https://docs.python.org/3.5/library/inspect.html#the-interpreter-stack
     import inspect
 
     frame = inspect.currentframe()

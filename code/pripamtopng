@@ -67,8 +67,8 @@ def read_pnm_header(infile):
     `maxval` is synthesized (as 1) for PBM images.
     """
 
-    # Generally, see http://netpbm.sourceforge.net/doc/ppm.html
-    # and http://netpbm.sourceforge.net/doc/pam.html
+    # Generally, see https://netpbm.sourceforge.net/doc/ppm.html
+    # and https://netpbm.sourceforge.net/doc/pam.html
 
     # Technically 'P7' must be followed by a newline,
     # so by using rstrip() we are being liberal in what we accept.

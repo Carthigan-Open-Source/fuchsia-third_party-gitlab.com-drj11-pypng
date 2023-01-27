@@ -43,7 +43,7 @@ def write_pnm(file, plain, rows, meta):
         header = "{magic} {width:d} {height:d} {maxval:d}\n".format(magic=magic, **meta)
     if planes in (2, 4):
         # PAM
-        # See http://netpbm.sourceforge.net/doc/pam.html
+        # See https://netpbm.sourceforge.net/doc/pam.html
         if plain:
             raise Exception("PAM (%d-plane) does not support plain format" % planes)
         if 2 == planes:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-# http://www.python.org/doc/2.4.4/lib/module-itertools.html
+# https://docs.python.org/3.5/library/itertools.html
 import itertools
 import sys
 
