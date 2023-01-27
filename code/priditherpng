@@ -5,8 +5,9 @@
 # Now with serpentine scanning.
 
 # See http://www.efg2.com/Lab/Library/ImageProcessing/DHALF.TXT
+# archived at http://web.archive.org/web/20160727202727/http://www.efg2.com/Lab/Library/ImageProcessing/DHALF.TXT
 
-# http://www.python.org/doc/2.4.4/lib/module-bisect.html
+# https://docs.python.org/3.5/library/bisect.html
 from bisect import bisect_left
 
 
