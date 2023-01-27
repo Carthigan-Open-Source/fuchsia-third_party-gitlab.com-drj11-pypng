@@ -1228,7 +1228,7 @@ class Test(unittest.TestCase):
 
     def test_writer_height_bad(self):
         """Invoking Writer with bad height should raise error."""
-        self.assertRaises(png.ProtocolError, png.Writer, -4, 4)
+        self.assertRaises(png.ProtocolError, png.Writer, 4, -4)
 
     def test_writer_width_big(self):
         """Invoking Writer with big width should raise error."""
