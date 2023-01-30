@@ -1913,7 +1913,7 @@ class Reader:
         if self.trns or alpha == 'force':
             trns = array('B', self.trns or [])
             trns.extend([255] * (len(plte) - len(trns)))
-            plte = list(map(operator.add, plte, group(trns, 1)))
+            plte = [pal+(a,) for pal,a in zip(plte, trns)]
         return plte
 
     def asDirect(self):
