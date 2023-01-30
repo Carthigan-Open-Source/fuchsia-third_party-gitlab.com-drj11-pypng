@@ -175,8 +175,6 @@ import collections
 import io   # For io.BytesIO
 import itertools
 import math
-# https://docs.python.org/3.5/library/operator.html
-import operator
 import re
 import struct
 import sys
@@ -2004,12 +2002,11 @@ class Reader:
                     # True/False to 0/maxval (by multiplication),
                     # and add it as the extra channel.
                     row = group(row, planes)
-                    opa = map(it.__ne__, row)
-                    opa = map(maxval.__mul__, opa)
-                    opa = list(zip(opa))    # convert to 1-tuples
+                    opa = [maxval*(pix != it) for pix in row]
                     yield array(
                         typecode,
-                        itertools.chain(*map(operator.add, row, opa)))
+                        itertools.chain(*
+                          [pix+(a,) for pix,a in zip(row, opa)]))
             pixels = itertrns(pixels)
         targetbitdepth = None
         if self.sbit:
