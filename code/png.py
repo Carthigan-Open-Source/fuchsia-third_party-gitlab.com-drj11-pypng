@@ -1563,7 +1563,7 @@ class Reader:
         out = bytearray()
         mask = 2**self.bitdepth - 1
         shifts = [self.bitdepth * i
-                  for i in reversed(list(range(spb)))]
+                  for i in reversed(range(spb))]
         for o in bs:
             out.extend([mask & (o >> i) for i in shifts])
         return out[:width]
