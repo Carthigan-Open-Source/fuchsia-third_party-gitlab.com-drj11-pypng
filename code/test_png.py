@@ -66,30 +66,6 @@ def topngbytes(name, rows, x, y, **k):
     return f.getvalue()
 
 
-def mycallersname():
-    """Returns the name of the caller of the caller of this function
-    (hence the name of the caller of the function in which
-    "mycallersname()" textually appears).  Returns None if this cannot
-    be determined.
-    """
-
-    # https://docs.python.org/3.5/library/inspect.html#the-interpreter-stack
-    import inspect
-
-    frame = inspect.currentframe()
-    if not frame:
-        return None
-    (
-        frame_,
-        filename_,
-        lineno_,
-        funname,
-        linelist_,
-        listi_,
-    ) = inspect.getouterframes(frame)[2]
-    return funname
-
-
 class Test(unittest.TestCase):
     # This member is used by the superclass.  If we don't define a new
     # class here then when we use self.assertRaises() and the PyPNG code
