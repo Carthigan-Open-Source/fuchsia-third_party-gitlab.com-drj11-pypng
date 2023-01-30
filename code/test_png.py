@@ -236,23 +236,25 @@ class Test(unittest.TestCase):
         """Adam7 interlace reading.
         For images in the PngSuite that have both
         an interlaced and straightlaced pair,
-        test that both images of the pair give the same array of pixels."""
+        test that both images of the pair give the same array of pixels.
+        """
         for candidate in pngsuite.png:
             if not candidate.startswith("basn"):
                 continue
             candi = candidate.replace("n", "i")
             if candi not in pngsuite.png:
                 continue
-            straight = png.Reader(bytes=pngsuite.png[candidate])
-            adam7 = png.Reader(bytes=pngsuite.png[candi])
-            # Just compare the pixels.  Ignore x,y (because they're
-            # likely to be correct?); metadata is ignored because the
-            # "interlace" member differs.  Lame.
-            straight = straight.read()[2]
-            adam7 = adam7.read()[2]
-            self.assertEqual(
-                [list(row) for row in straight], [list(row) for row in adam7]
-            )
+            with self.subTest(target=candidate):
+                straight = png.Reader(bytes=pngsuite.png[candidate])
+                adam7 = png.Reader(bytes=pngsuite.png[candi])
+                # Just compare the pixels.  Ignore x,y (because they're
+                # likely to be correct?); metadata is ignored because the
+                # "interlace" member differs.  Lame.
+                straight = straight.read()[2]
+                adam7 = adam7.read()[2]
+                self.assertEqual(
+                    [list(row) for row in straight], [list(row) for row in adam7]
+                )
 
     def test_interlace_write(self):
         """Adam7 interlace writing.
@@ -266,37 +268,38 @@ class Test(unittest.TestCase):
             # Only certain colour types supported for this test.
             if name[3:5] not in ["n0", "n2", "n4", "n6"]:
                 continue
-            it = png.Reader(bytes=bytes)
-            x, y, pixels, meta = it.read()
-            pngi = topngbytes(
-                "adam7wn" + name + ".png",
-                pixels,
-                x=x,
-                y=y,
-                bitdepth=it.bitdepth,
-                greyscale=it.greyscale,
-                alpha=it.alpha,
-                transparent=it.transparent,
-                interlace=False,
-            )
-            x, y, ps, meta = png.Reader(bytes=pngi).read()
-            it = png.Reader(bytes=bytes)
-            x, y, pixels, meta = it.read()
-            pngs = topngbytes(
-                "adam7wi" + name + ".png",
-                pixels,
-                x=x,
-                y=y,
-                bitdepth=it.bitdepth,
-                greyscale=it.greyscale,
-                alpha=it.alpha,
-                transparent=it.transparent,
-                interlace=True,
-            )
-            x, y, pi, meta = png.Reader(bytes=pngs).read()
-            self.assertEqual(
-                [list(row) for row in ps], [list(row) for row in pi]
-            )
+            with self.subTest(target=name):
+                it = png.Reader(bytes=bytes)
+                x, y, pixels, meta = it.read()
+                pngi = topngbytes(
+                    "adam7wn" + name + ".png",
+                    pixels,
+                    x=x,
+                    y=y,
+                    bitdepth=it.bitdepth,
+                    greyscale=it.greyscale,
+                    alpha=it.alpha,
+                    transparent=it.transparent,
+                    interlace=False,
+                )
+                x, y, ps, meta = png.Reader(bytes=pngi).read()
+                it = png.Reader(bytes=bytes)
+                x, y, pixels, meta = it.read()
+                pngs = topngbytes(
+                    "adam7wi" + name + ".png",
+                    pixels,
+                    x=x,
+                    y=y,
+                    bitdepth=it.bitdepth,
+                    greyscale=it.greyscale,
+                    alpha=it.alpha,
+                    transparent=it.transparent,
+                    interlace=True,
+                )
+                x, y, pi, meta = png.Reader(bytes=pngs).read()
+                self.assertEqual(
+                    [list(row) for row in ps], [list(row) for row in pi]
+                )
 
     def test_interlace_write_array_bytes(self):
         """
