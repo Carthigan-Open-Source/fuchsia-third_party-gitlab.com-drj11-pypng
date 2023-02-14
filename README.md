@@ -67,10 +67,11 @@ your current directory:
 
 ### Release (the next)
 
-`pripamtopng` is upgraded to handle NetPBM binary PBM files
-(the plain version of PBM is still unsupported,
-probably because the author finds that 0=white convention
-annoying).
+`pripamtopng` is upgraded to support two previously unsupported
+NetPBM formats: plain PPM file (magic number P3); and
+binary PBM (magic number P4).
+The plain version of PBM is still unsupported,
+probably because the author finds that 0=white convention annoying.
 
 
 ### Release 0.20220715.0
