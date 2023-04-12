@@ -73,6 +73,10 @@ binary PBM (magic number P4).
 The plain version of PBM is still unsupported,
 probably because the author finds that 0=white convention annoying.
 
+`priforgepng` has a new `rnd` pattern, which is random:
+
+    priforgepng rnd | kitty icat
+
 
 ### Release 0.20220715.0
 

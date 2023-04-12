@@ -7,6 +7,7 @@ from array import array
 from fractions import Fraction
 
 import argparse
+import random
 import re
 import sys
 
@@ -124,6 +125,11 @@ def gen_zero(x):
 def gen_one(x):
     """All one (white)"""
     return 1
+
+
+def gen_rnd(x, y):
+    """Random, uniform"""
+    return random.random()
 
 
 def yield_fun_rows(size, bitdepth, pattern):
