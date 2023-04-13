@@ -394,8 +394,7 @@ class Writer:
         gamma
           Specify a gamma value (create a ``gAMA`` chunk).
         compression
-          zlib compression level: 0 (none) to 9 (more compressed);
-          default: -1 or None.
+          zlib compression level: in range 0 to 9, or -1, or None;
         interlace
           Create an interlaced image.
         chunk_limit
@@ -493,11 +492,13 @@ class Writer:
         they are assumed to have already
         been converted appropriately for the gamma specified.
 
-        The `compression` argument specifies the compression level to
-        be used by the ``zlib`` module.
+        The `compression` argument specifies the compression level.
+        It is passed to the ``zlib`` module (unless it is `None`,
+        in which case nothing is passed, and `zlib` defaults are used).
         Values from 1 to 9 (highest) specify compression.
         0 means no compression.
-        -1 and ``None`` both mean that the ``zlib`` module uses
+        -1 is the ``zlib`` default (and so will also be used
+        when this argument is `None`) and indicates
         the default level of compression (which is generally acceptable).
 
         If `interlace` is true then an interlaced image is created
