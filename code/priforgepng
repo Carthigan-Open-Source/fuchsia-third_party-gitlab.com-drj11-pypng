@@ -132,9 +132,10 @@ def gen_rnd(x, y):
     return random.random()
 
 
-def yield_fun_rows(size, bitdepth, pattern):
+def yield_fun_rows(size, bitdepth, pfun):
     """
-    Create a single channel (monochrome) test pattern.
+    Create a single channel (monochrome) test pattern,
+    using the function `pfun`.
     Yield each row in turn.
     """
 
@@ -145,7 +146,6 @@ def yield_fun_rows(size, bitdepth, pattern):
         typecode = "H"
     else:
         typecode = "B"
-    pfun = pattern_function(pattern)
 
     # The coordinates are an integer + 0.5,
     # effectively sampling each pixel at its centre.
@@ -191,7 +191,10 @@ def generate(args):
     out = png.binary_stdout()
 
     for pattern in args.pattern:
-        rows = yield_fun_rows(size, bitdepth, pattern)
+        pfun = pattern_function(pattern)
+        if pfun is None:
+            raise NameError("pattern %r not found, check -l option" % pattern)
+        rows = yield_fun_rows(size, bitdepth, pfun)
         writer = png.Writer(
             size[0], size[1], bitdepth=bitdepth, greyscale=True, alpha=False
         )
@@ -208,13 +211,7 @@ def pattern_function(pattern):
     return the function for that pattern.
     """
 
-    lpat = pattern.lower()
-    for name, fun in globals().items():
-        parts = name.split("_")
-        if parts[0] != "gen":
-            continue
-        if parts[1] == lpat:
-            return fun
+    return globals().get("gen_" + pattern)
 
 
 def patterns():
