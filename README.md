@@ -77,6 +77,20 @@ probably because the author finds that 0=white convention annoying.
 
     priforgepng rnd | kitty icat
 
+A restriction on writing `PLTE` chunks has been removed.
+Previously a `PLTE` chunk would only be written when it was
+required, with a colour type 3 PNG.
+Colour types 2 and 6 can, according to the spec, both
+have `PLTE` chunks (it is advisory for those colour types).
+It is now possible to specify `colormap=False` and
+`palette=list(...)`.
+Previously various crashes would have happened in this case;
+and in particular, that would happen if the `info` dictionary
+from a colour type 3 PNG image (with a palette) was read using
+`asRGB()` and passed unchanged to `Writer` (which is the sort of
+thing that should ordinarily work).
+See https://gitlab.com/drj11/pypng/-/issues/121
+
 
 ### Release 0.20220715.0
 

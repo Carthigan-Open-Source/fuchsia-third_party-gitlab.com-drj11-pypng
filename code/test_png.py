@@ -335,6 +335,24 @@ class Test(unittest.TestCase):
         # Same palette
         self.assertEqual(again_info["palette"], info["palette"])
 
+    def test_read_palette_RGB_write(self):
+        """Test that a paletted PNG can be read asRGB() and
+        that info dict can be used correctly in a Writer.
+        See https://gitlab.com/drj11/pypng/-/issues/121
+        """
+
+        r = png.Reader(bytes=pngsuite.basn3p04)
+        x, y, pixels, info = r.asRGB()
+        w = png.Writer(**info)
+        o = BytesIO()
+        w.write(o, pixels)
+        o.flush()
+        o.seek(0)
+        r = png.Reader(file=o)
+        _, _, _, again_info = r.read()
+        # Same palette
+        self.assertEqual(again_info["palette"], info["palette"])
+
     def test_deepen_palette(self):
         """Test that palette bitdepth can be increased,
         without change of pixel values."""

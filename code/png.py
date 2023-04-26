@@ -386,7 +386,8 @@ class Writer:
         bitdepth
           Bit depth: from 1 to 16 (for each channel).
         palette
-          Create a palette for a colour mapped image (colour type 3).
+          Create a palette (PLTE chunk); enable colormap if it
+          is not specified.
         transparent
           Specify a transparent colour (create a ``tRNS`` chunk).
         background
@@ -397,6 +398,10 @@ class Writer:
           zlib compression level: in range 0 to 9, or -1, or None;
         interlace
           Create an interlaced image.
+        planes
+          Number of planes (values per pixel)
+        colormap
+          True for type 3 PNG (a palette is required)
         chunk_limit
           Write multiple ``IDAT`` chunks to save memory.
         x_pixels_per_unit
@@ -448,15 +453,16 @@ class Writer:
         colour mapped images cannot have bit depth 16.
 
         For colour mapped images
-        (in other words, when the `palette` argument is specified)
+        (when the `colormap` argument is true,
+        or has been implicitly made true via the `palette`
+        argument)
         the `bitdepth` argument must match one of
         the valid PNG bit depths: 1, 2, 4, or 8.
         (It is valid to have a PNG image with a palette and
         an ``sBIT`` chunk, but the meaning is slightly different;
         it would be awkward to use the `bitdepth` argument for this.)
 
-        The `palette` option, when specified,
-        causes a colour mapped image to be created:
+        The `colormap` option, when true, 
         the PNG colour type is set to 3;
         `greyscale` must not be true; `alpha` must not be true;
         `transparent` must not be set.
@@ -465,6 +471,11 @@ class Writer:
         the pixel values are palette indexes and
         the `bitdepth` argument specifies the size of these indexes
         (not the size of the colour values in the palette).
+
+        The `palette` argument adds a palette.
+        It also implicitly sets the `colormap` (to True) if
+        the `colormap` option is defaulted
+        (thus making a colour type 4 PNG).
 
         The palette argument value should be a sequence of 3- or
         4-tuples.
@@ -525,7 +536,6 @@ class Writer:
         # its purpose is to act as a dummy so that
         # ``Writer(x, y, **info)`` works, where `info` is a dictionary
         # returned by Reader.read and friends.
-        # Ditto for `colormap`.
 
         width, height = check_sizes(size, width, height)
         del size
@@ -555,11 +565,20 @@ class Writer:
                     "each bitdepth %r must be a positive integer <= 16" %
                     (bitdepth,))
 
+        # palette sets colormap only if colormap has been defaulted
+        if colormap is None:
+            colormap = bool(palette)
+
+        # Check palette is available when colormap is true
+        if colormap and not palette:
+            raise ProtocolError(
+              "palette must be present when colormap is true")
+
         # Calculate channels, and
         # expand bitdepth to be one element per channel.
         palette = check_palette(palette)
         alpha = bool(alpha)
-        colormap = bool(palette)
+        colormap = bool(colormap)
         if greyscale is Default and palette:
             greyscale = False
         greyscale = bool(greyscale)
@@ -573,17 +592,17 @@ class Writer:
             bitdepth *= planes
 
         bitdepth, self.rescale = check_bitdepth_rescale(
-                palette,
+                colormap,
                 bitdepth,
                 transparent, alpha, greyscale)
 
         # These are assertions, because above logic should have
         # corrected or raised all problematic cases.
         if bitdepth < 8:
-            assert greyscale or palette
+            assert greyscale or colormap
             assert not alpha
         if bitdepth > 8:
-            assert not palette
+            assert not colormap
 
         transparent = check_color(transparent, greyscale, 'transparent')
         background = check_color(background, greyscale, 'background')
@@ -1030,28 +1049,28 @@ def make_palette_chunks(palette):
 
 
 def check_bitdepth_rescale(
-        palette, bitdepth, transparent, alpha, greyscale):
+        colormap, bitdepth, transparent, alpha, greyscale):
     """
     Returns (bitdepth, rescale) pair.
     """
 
-    if palette:
+    if colormap:
         if len(bitdepth) != 1:
             raise ProtocolError(
-                "with palette, only a single bitdepth may be used")
+                "with colormap, only a single bitdepth may be used")
         (bitdepth, ) = bitdepth
         if bitdepth not in (1, 2, 4, 8):
             raise ProtocolError(
-                "with palette, bitdepth must be 1, 2, 4, or 8")
+                "with colormap, bitdepth must be 1, 2, 4, or 8")
         if transparent is not None:
-            raise ProtocolError("transparent and palette not compatible")
+            raise ProtocolError("transparent and colormap not compatible")
         if alpha:
-            raise ProtocolError("alpha and palette not compatible")
+            raise ProtocolError("alpha and colormap not compatible")
         if greyscale:
-            raise ProtocolError("greyscale and palette not compatible")
+            raise ProtocolError("greyscale and colormap not compatible")
         return bitdepth, None
 
-    # No palette, check for sBIT chunk generation.
+    # No colormap, check for sBIT chunk generation.
 
     if greyscale and not alpha:
         # Single channel, L.
