@@ -23,6 +23,8 @@ import sys
 
 # https://docs.python.org/3.5/library/unittest.html
 import unittest
+# https://docs.python.org/3.8/library/warnings.html
+import warnings
 import zlib
 
 from array import array
@@ -734,11 +736,12 @@ class Test(unittest.TestCase):
         bad_png = bytearray(pngsuite.basi0g01)
         bad_png[30] = 1
         r = png.Reader(bytes=bad_png)
-        try:
+
+        with warnings.catch_warnings(record=True) as w:
             r.read()
-        except Exception as e:
-            self.assertIsInstance(e, png.FormatError)
-            self.assertIn("hecksum error", str(e))
+            assert len(w) == 1
+            assert issubclass(w[0].category, Warning)
+            self.assertIn("hecksum error", str(w[0].message))
 
     def test_type_bad(self):
         """

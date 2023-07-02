@@ -1392,16 +1392,13 @@ class Reader:
         else:
             raise ProtocolError("expecting filename, file or bytes array")
 
-    def chunk(self, lenient=False):
+    def chunk(self):
         """
         Read the next PNG chunk from the input file;
         returns a (*type*, *data*) tuple.
         *type* is the chunk's type as a byte string
         (all PNG chunk types are 4 bytes long).
         *data* is the chunk's data content, as a byte string.
-
-        If the optional `lenient` argument evaluates to `True`,
-        checksum failures will raise warnings rather than exceptions.
         """
 
         self.validate_signature()
@@ -1419,21 +1416,21 @@ class Reader:
             raise ChunkError(
                 'Chunk %s too short for required %i octets.'
                 % (type, length))
+
         checksum = self.file.read(4)
         if len(checksum) != 4:
             raise ChunkError('Chunk %s too short for checksum.' % type)
         verify = zlib.crc32(type)
         verify = zlib.crc32(data, verify)
         verify = struct.pack('!I', verify)
+
         if checksum != verify:
             (a, ) = struct.unpack('!I', checksum)
             (b, ) = struct.unpack('!I', verify)
             message = ("Checksum error in %s chunk: 0x%08X != 0x%08X."
                        % (type.decode('ascii'), a, b))
-            if lenient:
-                warnings.warn(message, RuntimeWarning)
-            else:
-                raise ChunkError(message)
+            warnings.warn(message, RuntimeWarning)
+
         return type, data
 
     def chunks(self):
@@ -1637,16 +1634,13 @@ class Reader:
         if self.signature != signature:
             raise FormatError("PNG file has invalid signature.")
 
-    def preamble(self, lenient=False):
+    def preamble(self):
         """
         Extract the image metadata by reading
         the initial part of the PNG file up to
         the start of the ``IDAT`` chunk.
         All the chunks that precede the ``IDAT`` chunk are
         read and either processed for metadata or discarded.
-
-        If the optional `lenient` argument evaluates to `True`,
-        checksum failures will raise warnings rather than exceptions.
         """
 
         self.validate_signature()
@@ -1658,7 +1652,7 @@ class Reader:
                     raise FormatError('This PNG file has no IDAT chunks.')
             if self.atchunk[1] == b'IDAT':
                 return
-            self.process_chunk(lenient=lenient)
+            self.process_chunk()
 
     def _chunk_len_type(self):
         """
@@ -1686,18 +1680,15 @@ class Reader:
                 % list(type))
         return length, type
 
-    def process_chunk(self, lenient=False):
+    def process_chunk(self):
         """
         Process the next chunk and its data.
         This only processes the following chunk types:
         ``IHDR``, ``PLTE``, ``bKGD``, ``tRNS``, ``gAMA``, ``sBIT``, ``pHYs``.
         All other chunk types are ignored.
-
-        If the optional `lenient` argument evaluates to `True`,
-        checksum failures will raise warnings rather than exceptions.
         """
 
-        type, data = self.chunk(lenient=lenient)
+        type, data = self.chunk()
         method = '_process_' + type.decode('ascii')
         m = getattr(self, method, None)
         if m:
@@ -1824,7 +1815,7 @@ class Reader:
             struct.unpack(fmt, data)
         self.unit_is_meter = bool(unit)
 
-    def read(self, lenient=False):
+    def read(self):
         """
         Read the PNG file and decode it.
         Returns (`width`, `height`, `rows`, `info`).
@@ -1833,15 +1824,12 @@ class Reader:
 
         `rows` is a sequence of rows;
         each row is a sequence of values.
-
-        If the optional `lenient` argument evaluates to True,
-        checksum failures will raise warnings rather than exceptions.
         """
 
         def iteridat():
             """Iterator that yields all the ``IDAT`` chunks as strings."""
             while True:
-                type, data = self.chunk(lenient=lenient)
+                type, data = self.chunk()
                 if type == b'IEND':
                     # http://www.w3.org/TR/PNG/#11IEND
                     break
@@ -1853,7 +1841,7 @@ class Reader:
                     warnings.warn("PLTE chunk is required before IDAT chunk")
                 yield data
 
-        self.preamble(lenient=lenient)
+        self.preamble()
         raw = decompress(iteridat())
 
         if self.interlace:

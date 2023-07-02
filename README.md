@@ -67,6 +67,11 @@ your current directory:
 
 ### Release (the next)
 
+A breaking change to the API is that the `lenient` flag has
+been removed.
+PNG chunk checksum errors are now warnings (not exceptions) and
+can be controlled by Python’s warnings mechanism.
+
 `pripamtopng` is upgraded to support two previously unsupported
 NetPBM formats: plain PPM file (magic number P3); and
 binary PBM (magic number P4).
