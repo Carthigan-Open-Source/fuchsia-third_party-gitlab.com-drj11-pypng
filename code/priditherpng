@@ -21,34 +21,18 @@ def dither(
     out,
     input,
     bitdepth=1,
-    linear=False,
-    defaultgamma=1.0,
     targetgamma=None,
 ):
     """Dither the input PNG `inp` into an image with a smaller bit depth
     and write the result image onto `out`.  `bitdepth` specifies the bit
     depth of the new image.
 
-    Normally the source image gamma is honoured (the image is
-    converted into a linear light space before being dithered), but
-    if the `linear` argument is true then the image is treated as
-    being linear already: no gamma conversion is done (this is
-    quicker, and if you don't care much about accuracy, it won't
-    matter much).
+    The source image gamma is used to convert to
+    linear light space before dithering.
+    If there is no gamma in the source image, a gamma of 1.0 is
+    used (no conversion, assumed to be linear already).
 
-    Images with no gamma indication (no ``gAMA`` chunk) are normally
-    treated as linear (gamma = 1.0), but often it can be better
-    to assume a different gamma value: For example continuous tone
-    photographs intended for presentation on the web often carry
-    an implicit assumption of being encoded with a gamma of about
-    0.45 (because that's what you get if you just "blat the pixels"
-    onto a PC framebuffer), so ``defaultgamma=0.45`` might be a
-    good idea.  `defaultgamma` does not override a gamma value
-    specified in the file itself: It is only used when the file
-    does not specify a gamma.
-
-    If you (pointlessly) specify both `linear` and `defaultgamma`,
-    `linear` wins.
+    Use `prichunkpng` to add a `gAMA` chunk if needed.
 
     The gamma of the output image is, by default, the same as the input
     image.  The `targetgamma` argument can be used to specify a
@@ -77,10 +61,7 @@ def dither(
     width = info["size"][0]
     sourcemaxval = 2 ** info["bitdepth"] - 1
 
-    if linear:
-        gamma = 1
-    else:
-        gamma = info.get("gamma") or defaultgamma
+    gamma = info.get("gamma", 1.0)
 
     # Calculate an effective gamma for input and output;
     # then build tables using those.
@@ -222,18 +203,6 @@ def main(argv=None):
     progname, *args = argv
 
     parser.add_argument("--bitdepth", type=int, default=1, help="bitdepth of output")
-    parser.add_argument(
-        "--defaultgamma",
-        type=float,
-        default=1.0,
-        help="gamma value to use when no gamma in input",
-    )
-    parser.add_argument("--linear", action="store_true", help="force linear input")
-    parser.add_argument(
-        "--targetgamma",
-        type=float,
-        help="gamma to use in output (target), defaults to input gamma",
-    )
     parser.add_argument(
         "input", nargs="?", default="-", type=png.cli_open, metavar="PNG"
     )
