@@ -35,7 +35,7 @@ To install PyPNG package via pip use:
 
 After install use
 
-    `import png`
+    import png
 
 to access the `png` module in your Python program.
 
