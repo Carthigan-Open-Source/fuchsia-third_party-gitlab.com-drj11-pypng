@@ -96,6 +96,11 @@ from a colour type 3 PNG image (with a palette) was read using
 thing that should ordinarily work).
 See https://gitlab.com/drj11/pypng/-/issues/121
 
+Numpy arrays can once again be used as a palette; this
+was broken due to a numpy change that deliberately broke the conversion
+of numpy arrays to `bool`.
+See https://gitlab.com/drj11/pypng/-/issues/129
+
 
 ### Release 0.20220715.0
 
