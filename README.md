@@ -100,7 +100,9 @@ thing that should ordinarily work).
 See https://gitlab.com/drj11/pypng/-/issues/121
 
 Numpy arrays can once again be used as a palette; this
-was broken due to a numpy change that deliberately broke the conversion
+was broken due to the interaction of the code that
+implementats the previous palette fix and
+a numpy change that deliberately broke the conversion
 of numpy arrays to `bool`.
 See https://gitlab.com/drj11/pypng/-/issues/129
 
