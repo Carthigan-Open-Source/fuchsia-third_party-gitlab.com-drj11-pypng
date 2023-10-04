@@ -67,6 +67,9 @@ your current directory:
 
 ### Release (the next)
 
+
+### Release 0.20231004.0
+
 A breaking change to the API is that the `lenient` flag has
 been removed.
 PNG chunk checksum errors are now warnings (not exceptions) and

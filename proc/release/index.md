@@ -31,9 +31,12 @@ z is the patch number (typically 0, unless you make more than
 one release a day).
 
 Edit ``code/png.py`` and ``setup.cfg`` for new version number.
-Then ``git commit`` this.
 
 Get release notes into ``README.md`` somehow.
+
+Then ``git commit`` this.
+
+### Make sure you have committed
 
 Get the latest git change hash::
 
