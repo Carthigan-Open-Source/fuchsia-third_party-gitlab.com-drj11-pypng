@@ -31,7 +31,7 @@ It requires Python 3.5 or any compatible higher version.
 
 To install PyPNG package via pip use:
 
-    python -m pip install git+https://gitlab.com/drj11/pypng@pypng-0.20220715.0
+    python -m pip install git+https://gitlab.com/drj11/pypng@pypng-0.20231004.0
 
 After install use
 
