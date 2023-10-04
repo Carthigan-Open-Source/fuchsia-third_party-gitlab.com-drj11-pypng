@@ -89,13 +89,14 @@ documentation which was bundled into an `sdist`.
 
     sphinx-build -N -d sphinx-crud -a man html
 
-Upload to PyPI:
-
-    python -m twine upload *.whl
-
-(If it complains about "you must be identified" then use
-"python setup.py register" first; unlikely to work since i
-deleted setup.py)
+XX we don't upload to PyPI any more
+X Upload to PyPI:
+X 
+X     python -m twine upload *.whl
+X 
+X (If it complains about "you must be identified" then use
+X "python setup.py register" first; unlikely to work since i
+X deleted setup.py)
 
 ## Record Release
 
