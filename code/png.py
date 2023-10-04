@@ -565,6 +565,9 @@ class Writer:
                     "each bitdepth %r must be a positive integer <= 16" %
                     (bitdepth,))
 
+        # Check palette, and coerce to list
+        palette = check_palette(palette)
+
         # palette sets colormap only if colormap has been defaulted
         if colormap is None:
             colormap = bool(palette)
@@ -576,7 +579,6 @@ class Writer:
 
         # Calculate channels, and
         # expand bitdepth to be one element per channel.
-        palette = check_palette(palette)
         alpha = bool(alpha)
         colormap = bool(colormap)
         if greyscale is Default and palette:
