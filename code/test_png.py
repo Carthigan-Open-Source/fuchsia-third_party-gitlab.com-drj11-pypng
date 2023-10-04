@@ -613,6 +613,41 @@ class Test(unittest.TestCase):
         self.assertEqual(1, res.y)
         self.assertFalse(res.unit_is_meter)
 
+    def test_phys_roundtrip(self):
+        """Test that a PNG with a pHYs chunk can be written, and
+        then have its info read and passed to another Writer."""
+
+        width = height = 3
+        pixels = [[0] * width] * height
+        out = BytesIO()
+        writer = png.Writer(
+            width=width,
+            height=height,
+            greyscale=True,
+            x_pixels_per_unit=2000,
+            y_pixels_per_unit=1000,
+            unit_is_meter=True,
+        )
+        writer.write(out, pixels)
+        out.seek(0)
+        reader = png.Reader(file=out)
+        w, h, _, info = reader.read()
+
+        writer = png.Writer(**info)
+
+    def test_physical(self):
+        """Test physical parameter to Writer."""
+
+        w = png.Writer(2, 2, physical=[2835])
+        w = png.Writer(2, 2, physical=[2835, 2835])
+        w = png.Writer(2, 2, physical=[2835, 2835, True])
+
+    def test_physical_bad(self):
+        """Test physical parameter raises error when too long."""
+
+        with self.assertRaises(png.ProtocolError):
+            w = png.Writer(2, 2, physical=[2835, 2835, True, 0])
+
     def test_chunk_after_idat(self):
         """
         Test with a PNG that has an ancillary chunk after IDAT chunks.

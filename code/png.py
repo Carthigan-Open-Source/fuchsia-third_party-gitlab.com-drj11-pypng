@@ -367,9 +367,11 @@ class Writer:
                  colormap=None,
                  maxval=None,
                  chunk_limit=2**20,
+                 physical=tuple(),
                  x_pixels_per_unit=None,
                  y_pixels_per_unit=None,
-                 unit_is_meter=False):
+                 unit_is_meter=False,
+                 ):
         """
         Create a PNG encoder object.
 
@@ -404,6 +406,8 @@ class Writer:
           True for type 3 PNG (a palette is required)
         chunk_limit
           Write multiple ``IDAT`` chunks to save memory.
+        physical
+          Write `pHYs` chunk using 3 values in a list.
         x_pixels_per_unit
           Number of pixels a unit along the x axis (write a
           `pHYs` chunk).
@@ -530,6 +534,19 @@ class Writer:
         compressing the image.
         In order to avoid using large amounts of memory,
         multiple ``IDAT`` chunks may be created.
+
+        `physical` should be a list of up to 3 items: [xpp, ypp, ism].
+        xpp is x-pixels-per-unit; ypp is y-pixels-per-unit
+        (defaults to xpp if not present); ism is is-meter, True
+        when the x- and y-resolutions are specified per meter
+        (defaults to False if not present).
+
+        `x_pixels_per_unit`
+        `y_pixels_per_unit`
+        `unit_is_meter`
+        alternative to using `physical` keyword. `physical` will
+        override these values.
+
         """
 
         # At the moment the `planes` argument is ignored;
@@ -608,6 +625,20 @@ class Writer:
 
         transparent = check_color(transparent, greyscale, 'transparent')
         background = check_color(background, greyscale, 'background')
+
+        if len(physical) == 0:
+            pass
+        elif len(physical) == 1:
+            x_pixels_per_unit, = physical
+            y_pixels_per_unit, = physical
+        elif len(physical) == 2:
+            x_pixels_per_unit, y_pixels_per_unit = physical
+        elif len(physical) == 3:
+            x_pixels_per_unit, y_pixels_per_unit, unit_is_meter = physical
+        else:
+            raise ProtocolError(
+                        "Too many items in `physical` parameter %r" %
+                        (physical, ))
 
         # It's important that the true boolean values
         # (greyscale, alpha, colormap, interlace) are converted
