@@ -2033,6 +2033,7 @@ class Reader:
             planes = info['planes']
             info['alpha'] = True
             info['planes'] += 1
+            del info['transparent']
             typecode = 'BH'[info['bitdepth'] > 8]
 
             def itertrns(pixels):

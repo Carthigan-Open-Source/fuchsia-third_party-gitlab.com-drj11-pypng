@@ -67,6 +67,14 @@ your current directory:
 
 ### Release (the next)
 
+Fix `pricolpng` and `prirowpng` so that
+they can process PNG files with transparency (`tRNS` chunk).
+This involved:
+
+Fix `Reader.asDirect()` so that `transparent` is removed from
+the `info` dict; previously passing such an `info` dict to
+`png.Writer()` would raise an exception.
+
 
 ### Release 0.20231004.0
 
