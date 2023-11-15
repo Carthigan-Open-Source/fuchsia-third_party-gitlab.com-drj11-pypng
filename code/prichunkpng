@@ -136,7 +136,6 @@ def edit_chunks(chunks, delete, replace, add):
         if b"IDAT" <= type <= b"IDAT" and replace:
             # If there are any chunks on the replace list by
             # the time we reach IDAT, add then all now.
-            # put them all on the add list.
             for chunk in replace.values():
                 yield chunk.type, chunk.content.read()
             replace = dict()
