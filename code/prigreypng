@@ -2,7 +2,8 @@
 
 # prigreypng
 
-# Convert image to grey (L, or LA), but only if that involves no colour change.
+"""Convert image to grey format (L, or LA),
+raising an error if input is not grey in colour."""
 
 import argparse
 import array
@@ -59,6 +60,7 @@ def as_grey(out, inp):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "input", nargs="?", default="-", type=png.cli_open, metavar="PNG"
     )
