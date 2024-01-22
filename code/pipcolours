@@ -35,9 +35,10 @@ def jasc_counts(out, inp):
     print("0100", file=out)
 
     colour_dict = count_colours(rows, info)
+    items = sorted(colour_dict.items())
 
-    print(len(colour_dict), file=out)
-    for colour, count in colour_dict.items():
+    print(len(items), file=out)
+    for colour, count in items:
         print(*itertools.chain(colour, ["#", count]), file=out)
 
 
