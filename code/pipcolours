@@ -155,7 +155,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     version = "%(prog)s " + png.__version__
     parser.add_argument("--version", action="version", version=version)
-    parser.add_argument("--jasc", action="store_true")
+    parser.add_argument(
+        "--jasc", action="store_true", help="output in JASC format (plain text)"
+    )
     parser.add_argument("--count", action="store_true")
     parser.add_argument(
         "input", nargs="?", default="-", type=png.cli_open, metavar="PNG"
