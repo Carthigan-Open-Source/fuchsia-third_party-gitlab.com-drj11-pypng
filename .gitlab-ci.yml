@@ -8,7 +8,7 @@
         "script": [
             "apk add file",
             "apk add python3 py3-pip",
-            "python3 -m pip install pytest",
+            "pip install pytest",
             "cd code && pytest"
         ]
     }
