@@ -8,8 +8,11 @@
         "script": [
             "apk add file",
             "apk add python3 py3-pip",
-            "pip install pytest",
-            "cd code && pytest"
+            "env",
+            "pwd",
+            "python -m venv ~/venv-pypng",
+            "~/venv-pypng/bin/pip install pytest",
+            "cd code && ~/venv-pypng/bin/pytest"
         ]
     }
 }
