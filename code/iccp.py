@@ -27,6 +27,7 @@
 
 import argparse
 import struct
+import sys
 import warnings
 import zlib
 
@@ -34,6 +35,10 @@ import png
 
 
 class FormatError(Exception):
+    pass
+
+
+class EncodingError(Exception):
     pass
 
 
@@ -53,9 +58,9 @@ class Profile:
             raise FormatError("ICC Profile is too short.")
         (size,) = struct.unpack_from(">L", profile)
         profile += inp.read(self.d["size"] - len(profile))
-        return self.fromString(profile, name)
+        return self.from_bytes(profile, name)
 
-    def fromString(self, profile, name="<unknown>"):
+    def from_bytes(self, profile, name="<unknown>"):
         self.d = dict()
         d = self.d
         if len(profile) < 128:
@@ -86,7 +91,7 @@ class Profile:
                 struct.unpack_from(">4s4s3L", profile, 36),
             )
         )
-        if d["acsp"] != "acsp":
+        if d["acsp"] != b"acsp":
             warnings.warn("acsp field not present (not an ICC Profile?).")
         d["deviceattributes"] = profile[56:64]
         (d["intent"],) = struct.unpack_from(">L", profile, 64)
@@ -133,8 +138,8 @@ class Profile:
         if self.rawtagdict:
             return
         self._addTags(
-            cprt="Copyright unknown.",
-            desc="created by $URL$ $Rev$",
+            cprt=b"Copyright unknown.",
+            desc=b"created by PyPNG/iccp",
             wtpt=D50(),
         )
 
@@ -200,31 +205,39 @@ class Profile:
         for k, v in defaults.items():
             defaultkey(self.d, k, v)
 
-        hl = map(
-            self.d.__getitem__,
-            [
-                "preferredCMM",
-                "version",
-                "profileclass",
-                "colourspace",
-                "pcs",
-                "created",
-                "acsp",
-                "platform",
-                "flag",
-                "manufacturer",
-                "model",
-                "deviceattributes",
-                "intent",
-                "pcsilluminant",
-                "creator",
-            ],
-        )
-        # Convert to struct.pack input
-        hl[1] = int(hl[1], 16)
+        # helper functions to do datatype conversions of header items
+        def k(k):
+            """Get item and use as is."""
+            return self.d[k]
 
-        out.write(struct.pack(">L4sL4s4s4s12s4s4sL4sLQL12s4s", size, *hl))
-        out.write("\x00" * 44)
+        def bs(k):
+            """Get item and convert to bytes."""
+            return bytes(self.d[k], "ascii")
+
+        def x(k):
+            """Get item and convert from hex to int."""
+            return int(self.d[k], 17)
+
+        header_items = [
+            bs("preferredCMM"),
+            x("version"),
+            bs("profileclass"),
+            bs("colourspace"),
+            bs("pcs"),
+            k("created"),
+            bs("acsp"),
+            bs("platform"),
+            k("flag"),
+            bs("manufacturer"),
+            k("model"),
+            k("deviceattributes"),
+            k("intent"),
+            k("pcsilluminant"),
+            bs("creator"),
+        ]
+
+        out.write(struct.pack(">L4sL4s4s4s12s4s4sL4sLQL12s4s", size, *header_items))
+        out.write(b"\x00" * 44)
         return self
 
 
@@ -240,10 +253,10 @@ def encodefuns():
         filled in with the string `ascii`, the Unicode and ScriptCode parts
         are empty."""
 
-        ascii += "\x00"
+        ascii += b"\x00"
         n = len(ascii)
 
-        return struct.pack(">L%ds2LHB67s" % n, n, ascii, 0, 0, 0, 0, "")
+        return struct.pack(">L%ds2LHB67s" % n, n, ascii, 0, 0, 0, 0, b"")
 
     def text(ascii):
         """Return textType [ICC 2001] 6.5.18."""
@@ -340,27 +353,28 @@ defaulttagtype = dict(
 
 
 def encode(tsig, *args):
-    """Encode a Python value as an ICC type.  `tsig` is the type
-    signature to (the first 4 bytes of the encoded value, see [ICC 2004]
-    section 10.
+    """Encode a Python value as an ICC type.
+    `tsig` is the type signature to encode, as a string
+    (the first 4 bytes of the encoded value, see [ICC 2004] section 10).
     """
 
     fun = encodefuns()
     if tsig not in fun:
-        raise "No encoder for type %r." % tsig
+        raise EncodingError("No encoder for type %r." % tsig)
     v = fun[tsig](*args)
-    # Padd tsig out with spaces.
-    tsig = (tsig + "   ")[:4]
-    return tsig + ("\x00" * 4) + v
+    # convert tsig to bytes and pad with spaces.
+    tsig = bytes((tsig + "   ")[:4], "ascii")
+    return tsig + (b"\x00" * 4) + v
 
 
 def tagblock(tag):
     """`tag` should be a list of (*signature*, *element*) pairs, where
     *signature* (the key) is a length 4 string, and *element* is the
-    content of the tag element (another string).
+    content of the tag element (a bytes instance).
 
     The entire tag block (consisting of first a table and then the
-    element data) is constructed and returned as a string.
+    element data) is constructed and returned as a bytes
+    instance.
     """
 
     n = len(tag)
@@ -372,18 +386,23 @@ def tagblock(tag):
     # the next element is this offset plus the length of the element
     # string so far).
     offset = 128 + tablelen + 4
-    # The table.  As a string.
-    table = ""
+    # The table.  As a bytes instance.
+    table = b""
     # The element data
-    element = ""
+    element = b""
     for k, v in tag:
+        k = bytes(k, "ascii")
         table += struct.pack(">4s2L", k, offset + len(element), len(v))
         element += v
     return struct.pack(">L", n) + table + element
 
 
 def iccp(out, inp):
-    profile = Profile().fromString(*profileFromPNG(inp))
+    """Print to `out` a model for the icc profile extracted from
+    the PNG file in `inp`.
+    """
+
+    profile = Profile().from_bytes(*profileFromPNG(inp))
     print(profile.d, file=out)
     print([x[0] for x in profile.rawtagtable], file=out)
     print(profile.tag, file=out)
@@ -395,7 +414,7 @@ def profileFromPNG(inp):
     pair.
     """
     r = png.Reader(file=inp)
-    _, chunk = r.chunk("iCCP")
+    _, chunk = r.chunk_of_type("iCCP")
     i = chunk.index(b"\x00")
     name = chunk[:i]
     compression = chunk[i + 1]
@@ -427,7 +446,7 @@ def D50():
 def writeICCdatetime(t=None):
     """`t` should be a gmtime tuple (as returned from
     ``time.gmtime()``).  If not supplied, the current time will be used.
-    Return an ICC dateTimeNumber in a 12 byte string.
+    Return an ICC dateTimeNumber in a 12 element bytes instance.
     """
 
     import time
@@ -572,8 +591,6 @@ def group(s, n):
 
 
 def main(argv=None):
-    import sys
-
     if argv is None:
         argv = sys.argv
     argv = argv[1:]

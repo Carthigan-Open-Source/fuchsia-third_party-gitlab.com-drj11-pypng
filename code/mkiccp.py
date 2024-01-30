@@ -10,6 +10,7 @@
 
 # Local module.
 import iccp
+import png
 
 
 def black(m):
@@ -23,6 +24,7 @@ def black(m):
         if x <= m:
             return 0.0
         return (x - m) / (1.0 - m)
+
     return f
 
 
@@ -39,8 +41,9 @@ def agreyprofile(out):
 
 def main():
     import sys
-    agreyprofile(sys.stdout)
+
+    agreyprofile(png.binary_stdout())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

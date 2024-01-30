@@ -1477,6 +1477,19 @@ class Reader:
             if t == b'IEND':
                 break
 
+    def chunk_of_type(self, type):
+        """Return the next chunk of the given type, which is a 4
+        character ASCII string.
+        Raises an error if the chunk is not found.
+        """
+
+        target = bytes(type, "ascii")
+
+        while True:
+          t, v = self.chunk()
+          if t == target:
+              return t, v
+
     def undo_filter(self, filter_type, scanline, previous):
         """
         Undo the filter for a scanline.
