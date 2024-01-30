@@ -91,7 +91,7 @@ class Profile:
         d.update(
             zip(
                 ["acsp", "platform", "flag", "manufacturer", "model"],
-                struct.unpack_from(">4s4s3L", profile, 36),
+                struct.unpack_from(">4s4sL4s4s", profile, 36),
             )
         )
         if d["acsp"] != b"acsp":
