@@ -26,6 +26,8 @@
 # [ICC 2004] ICC Specification ICC.1:2004-10 (Profile version 4.2.0.0)
 
 import argparse
+
+# https://docs.python.org/3.8/library/pprint.html
 import pprint
 import struct
 import sys
