@@ -26,6 +26,7 @@
 # [ICC 2004] ICC Specification ICC.1:2004-10 (Profile version 4.2.0.0)
 
 import argparse
+import pprint
 import struct
 import sys
 import warnings
@@ -403,7 +404,7 @@ def iccp(out, inp):
     """
 
     profile = Profile().from_bytes(*profileFromPNG(inp))
-    print(profile.d, file=out)
+    pprint.pprint(profile.d, stream=out)
     print([x[0] for x in profile.rawtagtable], file=out)
     print(profile.tag, file=out)
 
