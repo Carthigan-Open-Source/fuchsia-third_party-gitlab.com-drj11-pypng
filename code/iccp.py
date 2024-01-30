@@ -480,7 +480,7 @@ def s15f16l(s):
     # values are preserved.
     n = len(s) // 4
     t = struct.unpack(">%dl" % n, s)
-    return map((2 ** -16).__mul__, t)
+    return [(2 ** -16) * v for v in t]
 
 
 # Several types and their byte encodings are defined by [ICC 2004]
