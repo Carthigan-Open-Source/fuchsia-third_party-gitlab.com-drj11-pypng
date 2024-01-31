@@ -409,7 +409,7 @@ def iccp(out, inp):
     profile = Profile().from_bytes(*profileFromPNG(inp))
     pprint.pprint(profile.d, stream=out)
     print([x[0] for x in profile.rawtagtable], file=out)
-    print(profile.tag, file=out)
+    pprint.pprint(profile.tag, stream=out, compact=True)
 
 
 def profileFromPNG(inp):
