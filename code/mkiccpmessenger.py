@@ -1,7 +1,6 @@
 #!/usr/bin/env python
-# $URL$
-# $Rev$
 # Make ICC Profile
+# Suitable for grayscale images from the Messenger space probe
 
 # References
 #
