@@ -220,7 +220,7 @@ class Profile:
 
         def x(k):
             """Get item and convert from hex to int."""
-            return int(self.d[k], 17)
+            return int(self.d[k], 16)
 
         header_items = [
             bs("preferredCMM"),
