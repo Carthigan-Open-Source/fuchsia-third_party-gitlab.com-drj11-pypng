@@ -138,6 +138,15 @@ class Profile:
         self.d.update(dict(profileclass="scnr", colourspace="GRAY", pcs="XYZ "))
         return self
 
+    def rgb(self):
+        """Adjust ``self.d`` dictionary for rgb device.
+        ``profileclass`` is `mntr`, ``colourspace`` is `RGB `,
+        ``pcs`` is 'XYZ '.
+        """
+
+        self.d.update(dict(profileclass="mntr", colourspace="RGB ", pcs="XYZ "))
+        return self
+
     def maybeAddDefaults(self):
         if self.rawtagdict:
             return
