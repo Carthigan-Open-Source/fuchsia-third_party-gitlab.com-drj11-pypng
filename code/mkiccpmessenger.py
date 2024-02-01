@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # Make ICC Profile
 # Suitable for grayscale images from the Messenger space probe
+# An older version of this was used to prepare my ancient blog
+# post https://drj11.wordpress.com/2009/05/06/what-good-is-pypng-and-some-mdis-pictures-of-earth/
 
 # References
 #
