@@ -204,10 +204,11 @@ simplify the code.
 From the Python 3.x series all versions from 3.2 onward are supported.
 From the 2.x series only Python 2.6 and 2.7 are supported.
 
-Code cleaned.
-Tests renamed and more organised.
-Generally Flake 8 compliant.
-Fewer special cases for ancient versions of Python.
+- Code cleaned.
+- Tests renamed and more organised (some of the command line tools
+are tested).
+- Generally Flake 8 compliant.
+- Fewer special cases for ancient versions of Python.
 
 The row length is checked when writing PNG files.
 Previously it was possible to write badly formed PNG files
@@ -281,6 +282,10 @@ Thanks to `github.com/sean-duffy`,
 Converting to PNMs was broken in Python 3; this is now fixed.
 Issue 26: https://gitlab.com/drj11/pypng/-/issues/26
 
+Tests can be run with
+
+    python test_png.py
+
 
 ### Release 0.0.17
 
@@ -288,6 +293,8 @@ Various fixes when running on Python 3 and Windows.
 Merging pull requests from `github.com/ironfroggy` and
 `github.com/techtonik`,
 and merging by hand a commit from `github.com/Scondo`.
+
+Tests moved into `test_png.py`
 
 
 ### Release 0.0.16
