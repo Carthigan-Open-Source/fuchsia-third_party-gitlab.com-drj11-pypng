@@ -57,6 +57,8 @@ def icc_profile(out, **kwargs):
     if "rXYZ" in kwargs or "gXYZ" in kwargs or "bXYZ" in kwargs:
         prof.rgb()
         prof.addTags(rTRC=2.2, gTRC=2.2, bTRC=2.2)
+    if "kTRC" in kwargs:
+        kwargs["kTRC"] = piecewise_trc(kwargs["kTRC"])
     prof.addTags(**kwargs)
     prof.write(out)
 
