@@ -14,12 +14,17 @@ Specifying any red, green, or blue colorant will
 change it to RGB and add default rTRC, gTRC, and bTRC tags.
 """
 
+# Command line examples:
+
+# Make a grey profile that sets codes 0 to 0.07 to black:
+# mkiccp.py -kTRC 0.07,0
 # An older version of this code was used to make an ICC profile
-# suitable for Message space probe images, and
+# suitable for Messenger space probe images, and
 # was used to prepare my ancient blog post
 # https://drj11.wordpress.com/2009/05/06/what-good-is-pypng-and-some-mdis-pictures-of-earth/
-# An equivalent ICC Profile can be reconstructed from the # command line:
-# mkiccp.py -kTRC 0.07,0
+
+# Make gbr.icc a colour swapper:
+# mkiccp.py --rXYZ=0.385,0.717,0.097 --gXYZ=0.143,0.061,0.714 --bXYZ=0.436,0.222,0.014
 
 
 import argparse
