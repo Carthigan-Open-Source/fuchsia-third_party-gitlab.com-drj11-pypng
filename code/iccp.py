@@ -53,14 +53,13 @@ class Profile:
         self.rawtagdict = {}
         self.d = dict()
 
-    def fromFile(self, inp, name="<unknown>"):
-
+    def from_file(self, inp, name="<unknown>"):
         # See [ICC 2004]
         profile = inp.read(128)
         if len(profile) < 128:
             raise FormatError("ICC Profile is too short.")
         (size,) = struct.unpack_from(">L", profile)
-        profile += inp.read(self.d["size"] - len(profile))
+        profile += inp.read(size - len(profile))
         return self.from_bytes(profile, name)
 
     def from_bytes(self, profile, name="<unknown>"):
@@ -410,12 +409,12 @@ def tagblock(tag):
     return struct.pack(">L", n) + table + element
 
 
-def iccp(out, inp):
-    """Print to `out` a model for the icc profile extracted from
-    the PNG file in `inp`.
+def print_iccp(out, inp):
+    """Print to `out` a model for the icc profile in the (open)
+    file `inp`.
     """
 
-    profile = Profile().from_bytes(*profileFromPNG(inp))
+    profile = Profile().from_file(inp)
     pprint.pprint(profile.d, stream=out)
     print([x[0] for x in profile.rawtagtable], file=out)
     pprint.pprint(profile.tag, stream=out, compact=True)
@@ -423,8 +422,9 @@ def iccp(out, inp):
 
 def profileFromPNG(inp):
     """
-    Extract profile from PNG file.  Return (*profile*, *name*)
-    pair.
+    Extract profile from PNG file.  Return (*profile*, *name*) pair.
+    Where `profile` is the sequence of bytes for the profile
+    actual, and `name` is the name in the PNG file.
     """
     r = png.Reader(file=inp)
     _, chunk = r.chunk_of_type("iCCP")
@@ -436,9 +436,9 @@ def profileFromPNG(inp):
     return profile, name
 
 
-def iccpout(out, inp):
-    """Extract ICC Profile from PNG file `inp` and write it to
-    the file `out`."""
+def iccp_from_png(out, png):
+    """Extract ICC Profile from (open) PNG file `inp` and
+    write it to the file `out`."""
 
     out.write(profileFromPNG(inp)[0])
 
@@ -612,14 +612,18 @@ def main(argv=None):
     argv = argv[1:]
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("-o")
-    parser.add_argument("input", nargs="?", default="-", type=png.cli_open)
+    parser.add_argument("--png", type=png.cli_open)
+    parser.add_argument("icc", nargs="?", type=png.cli_open)
     args = parser.parse_args(argv)
 
-    if args.o:
-        return iccpout(open(args.o, "wb"), args.input)
-    return iccp(sys.stdout, args.input)
+    if args.png is not None:
+        return iccp_from_png(png.binary_stdout(), args.png)
+    if args.icc is None:
+        parser.print_help()
+        return 0
+        
+    return print_iccp(sys.stdout, args.icc)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
