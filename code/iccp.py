@@ -438,9 +438,10 @@ def profileFromPNG(inp):
 
 def iccp_from_png(out, png):
     """Extract ICC Profile from (open) PNG file `inp` and
-    write it to the file `out`."""
+    write it to the file `out`.
+    """
 
-    out.write(profileFromPNG(inp)[0])
+    out.write(profileFromPNG(png)[0])
 
 
 def fs15f16(x):
