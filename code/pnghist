@@ -5,8 +5,10 @@
 
 """pnghist [<] grey.png > hist.png"""
 
-from array import array
+import array
 import getopt
+import sys
+
 
 import png
 
@@ -44,7 +46,7 @@ def hist(out, inp, verbose=None):
         for y in range(h):
             y = h-y-1
             # :todo: vary typecode according to outbitdepth
-            row = array('B', [0]*len(level))
+            row = array.array('B', [0]*len(level))
             fl = y*maxlevel/float(h)
             ce = (y+1)*maxlevel/float(h)
             for x in range(len(row)):
@@ -66,8 +68,6 @@ def usage(f):
     f.write(__doc__ + "\n")
 
 def main(argv=None):
-    import sys
-
     if argv is None:
         argv = sys.argv
     argv = argv[1:]
@@ -78,10 +78,10 @@ def main(argv=None):
         return 0
 
     if len(arg) < 1:
-        f = sys.stdin
+        f = png.binary_stdin()
     else:
-        f = open(arg[0])
-    hist(sys.stdout, f)
+        f = open(arg[0], 'rb')
+    hist(png.binary_stdout(), f)
 
 if __name__ == '__main__':
     sys.exit(main())
