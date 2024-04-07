@@ -65,7 +65,7 @@ Installation is trivial,
 but see the ``README.txt`` file (with the source distribution) for details.
 
 Full use of all features will need some reading of the PNG specification
-http://www.w3.org/TR/2003/REC-PNG-20031110/.
+https://www.w3.org/TR/2003/REC-PNG-20031110/.
 
 The package also comes with command line utilities.
 
@@ -189,7 +189,7 @@ __all__ = ['Image', 'Reader', 'Writer', 'write_chunks', 'from_array']
 
 
 # The PNG signature.
-# http://www.w3.org/TR/PNG/#5PNG-file-signature
+# https://www.w3.org/TR/PNG/#5PNG-file-signature
 signature = struct.pack('8B', 137, 80, 78, 71, 13, 10, 26, 10)
 
 # The xstart, ystart, xstep, ystep for the Adam7 interlace passes.
@@ -561,7 +561,7 @@ class Writer:
             raise ProtocolError("width and height must be integers")
         if width <= 0 or height <= 0:
             raise ProtocolError("width and height must be greater than zero")
-        # http://www.w3.org/TR/PNG/#7Integers-and-byte-order
+        # https://www.w3.org/TR/PNG/#7Integers-and-byte-order
         if width > 2 ** 31 - 1 or height > 2 ** 31 - 1:
             raise ProtocolError("width and height cannot exceed 2**31-1")
 
@@ -773,7 +773,7 @@ class Writer:
 
         self.write_preamble(outfile)
 
-        # http://www.w3.org/TR/PNG/#11IDAT
+        # https://www.w3.org/TR/PNG/#11IDAT
         if self.compression is not None:
             compressor = zlib.compressobj(self.compression)
         else:
@@ -806,12 +806,12 @@ class Writer:
         flushed = compressor.flush()
         if len(compressed) or len(flushed):
             write_chunk(outfile, b'IDAT', compressed + flushed)
-        # http://www.w3.org/TR/PNG/#11IEND
+        # https://www.w3.org/TR/PNG/#11IEND
         write_chunk(outfile, b'IEND')
         return i + 1
 
     def write_preamble(self, outfile):
-        # http://www.w3.org/TR/PNG/#5PNG-file-signature
+        # https://www.w3.org/TR/PNG/#5PNG-file-signature
 
         # This is the first write that is made when
         # writing a PNG file.
@@ -823,20 +823,20 @@ class Writer:
         except TypeError as e:
             raise ProtocolError("PNG must be written to a binary stream") from e
 
-        # http://www.w3.org/TR/PNG/#11IHDR
+        # https://www.w3.org/TR/PNG/#11IHDR
         write_chunk(outfile, b'IHDR',
                     struct.pack("!2I5B", self.width, self.height,
                                 self.bitdepth, self.color_type,
                                 0, 0, self.interlace))
 
         # See :chunk:order
-        # http://www.w3.org/TR/PNG/#11gAMA
+        # https://www.w3.org/TR/PNG/#11gAMA
         if self.gamma is not None:
             write_chunk(outfile, b'gAMA',
                         struct.pack("!L", int(round(self.gamma * 1e5))))
 
         # See :chunk:order
-        # http://www.w3.org/TR/PNG/#11sBIT
+        # https://www.w3.org/TR/PNG/#11sBIT
         if self.rescale:
             write_chunk(
                 outfile, b'sBIT',
@@ -847,7 +847,7 @@ class Writer:
         # ordering is relatively relaxed.
         # With one, gAMA chunk must precede PLTE chunk
         # which must precede tRNS and bKGD.
-        # See http://www.w3.org/TR/PNG/#5ChunkOrdering
+        # See https://www.w3.org/TR/PNG/#5ChunkOrdering
         if self.palette:
             p, t = make_palette_chunks(self.palette)
             write_chunk(outfile, b'PLTE', p)
@@ -856,7 +856,7 @@ class Writer:
                 # Only needed if palette entries have alpha.
                 write_chunk(outfile, b'tRNS', t)
 
-        # http://www.w3.org/TR/PNG/#11tRNS
+        # https://www.w3.org/TR/PNG/#11tRNS
         if self.transparent is not None:
             if self.greyscale:
                 fmt = "!1H"
@@ -865,7 +865,7 @@ class Writer:
             write_chunk(outfile, b'tRNS',
                         struct.pack(fmt, *self.transparent))
 
-        # http://www.w3.org/TR/PNG/#11bKGD
+        # https://www.w3.org/TR/PNG/#11bKGD
         if self.background is not None:
             if self.greyscale:
                 fmt = "!1H"
@@ -874,7 +874,7 @@ class Writer:
             write_chunk(outfile, b'bKGD',
                         struct.pack(fmt, *self.background))
 
-        # http://www.w3.org/TR/PNG/#11pHYs
+        # https://www.w3.org/TR/PNG/#11pHYs
         if (self.x_pixels_per_unit is not None and
                 self.y_pixels_per_unit is not None):
             tup = (self.x_pixels_per_unit,
@@ -926,7 +926,7 @@ class Writer:
         each scanline being a sequence of values.
         """
 
-        # http://www.w3.org/TR/PNG/#8InterlaceMethods
+        # https://www.w3.org/TR/PNG/#8InterlaceMethods
         # Array type.
         fmt = 'BH'[self.bitdepth > 8]
         # Value per row
@@ -967,7 +967,7 @@ def write_chunk(outfile, tag, data=b''):
     """
 
     data = bytes(data)
-    # http://www.w3.org/TR/PNG/#5Chunk-layout
+    # https://www.w3.org/TR/PNG/#5Chunk-layout
     outfile.write(struct.pack("!I", len(data)))
     outfile.write(tag)
     outfile.write(data)
@@ -1436,7 +1436,7 @@ class Reader:
 
         self.validate_signature()
 
-        # http://www.w3.org/TR/PNG/#5Chunk-layout
+        # https://www.w3.org/TR/PNG/#5Chunk-layout
         if not self.atchunk:
             self.atchunk = self._chunk_len_type()
         if not self.atchunk:
@@ -1518,7 +1518,7 @@ class Reader:
         if filter_type not in (1, 2, 3, 4):
             raise FormatError(
                 'Invalid PNG Filter Type.  '
-                'See http://www.w3.org/TR/2003/REC-PNG-20031110/#9Filters .')
+                'See https://www.w3.org/TR/2003/REC-PNG-20031110/#9Filters .')
 
         # Filter unit.  The stride from one pixel to the corresponding
         # byte from the previous pixel.  Normally this is the pixel
@@ -1741,7 +1741,7 @@ class Reader:
             m(data)
 
     def _process_IHDR(self, data):
-        # http://www.w3.org/TR/PNG/#11IHDR
+        # https://www.w3.org/TR/PNG/#11IHDR
         if len(data) != 13:
             raise FormatError('IHDR chunk has incorrect length.')
         (self.width, self.height, self.bitdepth, self.color_type,
@@ -1756,17 +1756,17 @@ class Reader:
         if self.filter != 0:
             raise FormatError(
                 "Unknown filter method %d,"
-                " see http://www.w3.org/TR/2003/REC-PNG-20031110/#9Filters ."
+                " see https://www.w3.org/TR/2003/REC-PNG-20031110/#9Filters ."
                 % self.filter)
         if self.interlace not in (0, 1):
             raise FormatError(
                 "Unknown interlace method %d, see "
-                "http://www.w3.org/TR/2003/REC-PNG-20031110/#8InterlaceMethods"
+                "https://www.w3.org/TR/2003/REC-PNG-20031110/#8InterlaceMethods"
                 " ."
                 % self.interlace)
 
         # Derived values
-        # http://www.w3.org/TR/PNG/#6Colour-values
+        # https://www.w3.org/TR/PNG/#6Colour-values
         colormap = bool(self.color_type & 1)
         greyscale = not(self.color_type & 2)
         alpha = bool(self.color_type & 4)
@@ -1792,7 +1792,7 @@ class Reader:
         self.sbit = None
 
     def _process_PLTE(self, data):
-        # http://www.w3.org/TR/PNG/#11PLTE
+        # https://www.w3.org/TR/PNG/#11PLTE
         if self.plte:
             warnings.warn("Multiple PLTE chunks present.")
         self.plte = data
@@ -1818,7 +1818,7 @@ class Reader:
             raise FormatError("bKGD chunk has incorrect length.")
 
     def _process_tRNS(self, data):
-        # http://www.w3.org/TR/PNG/#11tRNS
+        # https://www.w3.org/TR/PNG/#11tRNS
         self.trns = data
         if self.colormap:
             if not self.plte:
@@ -1852,7 +1852,7 @@ class Reader:
             raise FormatError("sBIT chunk has incorrect length.")
 
     def _process_pHYs(self, data):
-        # http://www.w3.org/TR/PNG/#11pHYs
+        # https://www.w3.org/TR/PNG/#11pHYs
         self.phys = data
         fmt = "!LLB"
         if len(data) != struct.calcsize(fmt):
@@ -1877,12 +1877,12 @@ class Reader:
             while True:
                 type, data = self.chunk()
                 if type == b'IEND':
-                    # http://www.w3.org/TR/PNG/#11IEND
+                    # https://www.w3.org/TR/PNG/#11IEND
                     break
                 if type != b'IDAT':
                     continue
                 # type == b'IDAT'
-                # http://www.w3.org/TR/PNG/#11IDAT
+                # https://www.w3.org/TR/PNG/#11IDAT
                 if self.colormap and not self.plte:
                     warnings.warn("PLTE chunk is required before IDAT chunk")
                 yield data
@@ -2267,13 +2267,13 @@ def check_bitdepth_colortype(bitdepth, colortype):
         raise FormatError(
             "Indexed images (colour type %d) cannot"
             " have bitdepth > 8 (bit depth %d)."
-            " See http://www.w3.org/TR/2003/REC-PNG-20031110/#table111 ."
+            " See https://www.w3.org/TR/2003/REC-PNG-20031110/#table111 ."
             % (bitdepth, colortype))
     if bitdepth < 8 and colortype not in (0, 3):
         raise FormatError(
             "Illegal combination of bit depth (%d)"
             " and colour type (%d)."
-            " See http://www.w3.org/TR/2003/REC-PNG-20031110/#table111 ."
+            " See https://www.w3.org/TR/2003/REC-PNG-20031110/#table111 ."
             % (bitdepth, colortype))
 
 
