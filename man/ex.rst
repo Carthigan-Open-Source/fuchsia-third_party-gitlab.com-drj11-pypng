@@ -237,88 +237,24 @@ NumPy
 -----
 
 `NumPy <http://www.numpy.org/>`_ is a package for scientific computing with Python.
-It is not part
-of a standard Python installation, it is
-`downloaded and installed separately <https://pypi.org/project/numpy/>`_
-if needed.
-Numpy's array manipulation facilities make it good for doing
-certain type of image processing, and scientific users of NumPy may wish
-to output PNG files for visualisation.
+It is not part of a standard Python installation, and
+therefore only gets minimal support from PyPNG.
 
-PyPNG does not have any direct integration with NumPy, but the basic
-data format used by PyPNG, an iterator over rows, is fairly easy to get
-into two- or three-dimensional NumPy arrays.
+For reading note that
 
-.. note::
+  numpy.vstack([numpy.uint8(row) for row in rows])
 
-  Using a NumPy array in PyPNG mostly just works.
-  Sometimes though you might have a problem.
-  An example is that apparently transposing a NumPy array
-  means that it then
-  `cannot be saved to a PNG using PyPNG <https://github.com/drj11/pypng/issues/91>`_.
+is usually sufficient to read all the rows into a NumPy array.
 
-  >>> import numpy
-  >>> a = numpy.array([[1,2,3],[4,5,6]], dtype=numpy.uint8)
-  >>> png.from_array(a, mode="L").save("/tmp/foo.png") # works
-  >>> at = a.transpose()
-  >>> png.from_array(at, mode="L").save("/tmp/foo.png") # does not work
+For writing a NumPy array when 2-Dimensional (rank 2) can often be used as
+an iterator of rows.
+However, there are some caveats, because NumPy arrays do not
+behave like Python sequences in the right way in all
+circumstances (for example after a resshape or a transpose).
+Usually a sufficient workaround is to `.copy()` the Numpy array
+or convert to a true Python `array.array` array.
 
-  When trying to save the transposed array,
-  this currently (2019-03) gives a traceback and the error:
-  ``TypeError: can't set bytearray slice from numpy.ndarray``.
-
-  That's because in this case the NumPy array cannot be used to
-  extend a Python `bytearray` instance.
-  Unfortunately it seems difficult to tell which sorts of
-  NumPy arrays are going to cause difficulty.
-
-  A workaround is to use ``.copy()`` to copy the NumPy array.
-
-Examples
-^^^^^^^^
-
-The code in this section is extracted from ``exnumpy.py``, which is a
-complete runnable example in the ``code/`` subdirectory of the source
-distribution. Code was originally written by Mel Raab, but has been
-hacked around since then.
-
-
-PNG to NumPy array (reading)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The best thing to do (I think) is to convert each PyPNG row to a
-1‑dimensional numpy array, then stack all of those arrays together to
-make a 2‑dimensional array.  A number of features make this surprising
-compact.  Say `pngdata` is the row iterator returned from
-:meth:`png.Reader.asDirect`.  The following code will slurp it into a
-2‑dimensional numpy array:
-
-.. literalinclude:: ../code/exnumpy.py
-   :start-after: extract 001 start
-   :end-before: extract 001 end
-
-Note that the use of ``numpy.uint16``, above, means that an array with
-data type ``numpy.uint16`` is created which is suitable for
-bit depth 16 images.  Replace ``numpy.uint16`` with ``numpy.uint8`` to
-create an array with a byte data type (suitable for bit depths up to 8).
-
-Reshaping
-^^^^^^^^^
-
-For some operations it's easier to have the image data in a
-3‑dimensional array.  This plays to NumPy's strengths:
-
-.. literalinclude:: ../code/exnumpy.py
-   :start-after: extract 002 start
-   :end-before: extract 002 end
-
-NumPy array to PNG (writing)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Reshape your NumPy data into a 2‑dimensional array, then use the fact
-that a NumPy array is an iterator over its rows:
-
-.. literalinclude:: ../code/exnumpy.py
-   :start-after: extract 003 start
-   :end-before: extract 003 end
-
+There used to be more examples here, but
+frankly i'm fed up with NumPy changing details of their types
+in ways that break compatibility with Python types, so
+i'm done.
