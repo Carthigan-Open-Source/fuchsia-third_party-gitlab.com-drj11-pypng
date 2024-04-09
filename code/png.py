@@ -51,8 +51,8 @@ colour combinations are supported:
 - colour mapped images (1/2/4/8 bit).
 
 Interlaced images,
-which support a progressive display when downloading,
-are supported for both reading and writing.
+originally intended for progressive display when downloading,
+are supported for reading (but not for writing).
 
 A number of optional chunks can be specified (when writing)
 and understood (when reading): ``tRNS``, ``bKGD``, ``gAMA``.
@@ -362,7 +362,6 @@ class Writer:
                  background=None,
                  gamma=None,
                  compression=None,
-                 interlace=False,
                  planes=None,
                  colormap=None,
                  maxval=None,
@@ -398,8 +397,6 @@ class Writer:
           Specify a gamma value (create a ``gAMA`` chunk).
         compression
           zlib compression level: in range 0 to 9, or -1, or None;
-        interlace
-          Create an interlaced image.
         planes
           Number of planes (values per pixel)
         colormap
@@ -516,20 +513,6 @@ class Writer:
         when this argument is `None`) and indicates
         the default level of compression (which is generally acceptable).
 
-        If `interlace` is true then an interlaced image is created
-        (using PNG's so far only interlace method, *Adam7*).
-        This does not affect how the pixels should be passed in,
-        rather it changes how they are arranged into the PNG file.
-        On slow connexions interlaced images can be
-        partially decoded by the browser to give
-        a rough view of the image that is
-        successively refined as more image data appears.
-
-        .. note ::
-
-          Enabling the `interlace` option requires the entire image
-          to be processed in working memory.
-
         `chunk_limit` is used to limit the amount of memory used whilst
         compressing the image.
         In order to avoid using large amounts of memory,
@@ -641,7 +624,7 @@ class Writer:
                         (physical, ))
 
         # It's important that the true boolean values
-        # (greyscale, alpha, colormap, interlace) are converted
+        # (greyscale, alpha, colormap) are converted
         # to bool because Iverson's convention is relied upon later on.
         self.width = width
         self.height = height
@@ -654,7 +637,6 @@ class Writer:
         self.bitdepth = int(bitdepth)
         self.compression = compression
         self.chunk_limit = chunk_limit
-        self.interlace = bool(interlace)
         self.palette = palette
         self.x_pixels_per_unit = x_pixels_per_unit
         self.y_pixels_per_unit = y_pixels_per_unit
@@ -678,14 +660,6 @@ class Writer:
         The rows should be the rows of the original image,
         so there should be ``self.height`` rows of
         ``self.width * self.planes`` values.
-        If `interlace` is specified (when creating the instance),
-        then an interlaced PNG file will be written.
-        Supply the rows in the normal image order;
-        the interlacing is carried out internally.
-
-        .. note ::
-
-          Interlacing requires the entire image to be in working memory.
         """
 
         # Values per row
@@ -711,11 +685,6 @@ class Writer:
                         (vpr, len(row), i))
                 yield row
 
-        if self.interlace:
-            fmt = 'BH'[self.bitdepth > 8]
-            a = array(fmt, itertools.chain(*check_rows(rows)))
-            return self.write_array(outfile, a)
-
         nrows = self.write_passes(outfile, check_rows(rows))
         if nrows != self.height:
             raise ProtocolError(
@@ -734,7 +703,8 @@ class Writer:
         they appear in the output file.
         For straightlaced images, this is the usual top to bottom ordering.
         For interlaced images the rows should have been interlaced before
-        passing them to this function.
+        passing them to this function (though PyPNG no longer
+        writes interlaced images).
 
         `rows` should be an iterable that yields each row
         (each row being a sequence of values).
@@ -766,8 +736,8 @@ class Writer:
         the pixel values should have been scaled
         before passing them to this method.
 
-        This method does work for interlaced images but it is best avoided.
-        For interlaced images, the rows should be
+        For interlaced images (no longer written by PyPNG),
+        the rows should be
         presented in the order that they appear in the file.
         """
 
@@ -824,10 +794,11 @@ class Writer:
             raise ProtocolError("PNG must be written to a binary stream") from e
 
         # https://www.w3.org/TR/PNG/#11IHDR
+        interlace = 0
         write_chunk(outfile, b'IHDR',
                     struct.pack("!2I5B", self.width, self.height,
                                 self.bitdepth, self.color_type,
-                                0, 0, self.interlace))
+                                0, 0, interlace))
 
         # See :chunk:order
         # https://www.w3.org/TR/PNG/#11gAMA
@@ -889,17 +860,7 @@ class Writer:
         See also :meth:`write` method.
         """
 
-        if self.interlace:
-            if type(pixels) != array:
-                # Coerce to array type
-                fmt = 'BH'[self.bitdepth > 8]
-                pixels = array(fmt, pixels)
-            return self.write_passes(
-                outfile,
-                self.array_scanlines_interlace(pixels)
-            )
-        else:
-            return self.write_passes(
+        return self.write_passes(
                 outfile,
                 self.array_scanlines(pixels)
             )
@@ -917,47 +878,6 @@ class Writer:
             start = stop
             stop = start + vpr
             yield pixels[start:stop]
-
-    def array_scanlines_interlace(self, pixels):
-        """
-        Generator for interlaced scanlines from an array.
-        `pixels` is the full source image as a single array of values.
-        The generator yields each scanline of the reduced passes in turn,
-        each scanline being a sequence of values.
-        """
-
-        # https://www.w3.org/TR/PNG/#8InterlaceMethods
-        # Array type.
-        fmt = 'BH'[self.bitdepth > 8]
-        # Value per row
-        vpr = self.width * self.planes
-
-        # Each iteration generates a scanline starting at (x, y)
-        # and consisting of every xstep pixels.
-        for lines in adam7_generate(self.width, self.height):
-            for x, y, xstep in lines:
-                # Pixels per row (of reduced image)
-                ppr = int(math.ceil((self.width - x) / float(xstep)))
-                # Values per row (of reduced image)
-                reduced_row_len = ppr * self.planes
-                if xstep == 1:
-                    # Easy case: line is a simple slice.
-                    offset = y * vpr
-                    yield pixels[offset: offset + vpr]
-                    continue
-                # We have to step by xstep,
-                # which we can do one plane at a time
-                # using the step in Python slices.
-                row = array(fmt)
-                # There's no easier way to set the length of an array
-                row.extend(pixels[0:reduced_row_len])
-                offset = y * vpr + x * self.planes
-                end_offset = (y + 1) * vpr
-                skip = self.planes * xstep
-                for i in range(self.planes):
-                    row[i::self.planes] = \
-                        pixels[offset + i: end_offset: skip]
-                yield row
 
 
 def write_chunk(outfile, tag, data=b''):
@@ -1908,7 +1828,7 @@ class Reader:
         else:
             rows = self._iter_bytes_to_values(self._iter_straight_packed(raw))
         info = dict()
-        for attr in 'greyscale alpha planes bitdepth interlace'.split():
+        for attr in 'greyscale alpha planes bitdepth'.split():
             info[attr] = getattr(self, attr)
         info['size'] = (self.width, self.height)
         for attr in 'gamma transparent background'.split():

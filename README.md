@@ -74,6 +74,13 @@ Fix `Reader.asDirect()` so that `transparent` is removed from
 the `info` dict; previously passing such an `info` dict to
 `png.Writer()` would raise an exception.
 
+Removed interlaced output: It is no longer possible to write PNG
+images that are interlaced.
+
+Breaking API change: the `interlace` keyword has been removed
+from the `Writer` class; and removed from the `info` dict
+returned by methods of the `Reader` class.
+
 
 ### Release 0.20231004.0
 
@@ -247,6 +254,7 @@ and is inspired by `pamstack` from NetPBM.
 The `--interlace` option available on many previous tools is
 now only available on `priweavepng`,
 making it the preferred tool for generating interlaced PNGs.
+[edit: this option is removed in 2024]
 
 `prichunkpng` command line tool adds and deletes chunks and
 "intelligently" knows about transparent, gamma, background chunks.

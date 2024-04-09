@@ -234,7 +234,7 @@ class Test(unittest.TestCase):
         row0 = list(pixels)[0]
         self.assertEqual(tuple(row0[0:4]), (0x7F, 0x7F, 0x7F, 0x00))
 
-    def test_interlace_read(self):
+    def test_read_interlace(self):
         """Adam7 interlace reading.
         For images in the PngSuite that have both
         an interlaced and straightlaced pair,
@@ -255,64 +255,10 @@ class Test(unittest.TestCase):
                 straight = straight.read()[2]
                 adam7 = adam7.read()[2]
                 self.assertEqual(
-                    [list(row) for row in straight], [list(row) for row in adam7]
+                    [list(row) for row in straight],
+                    [list(row) for row in adam7],
+                    "pngsuite image %r and %r fails interlace read test" % (candidate, candi),
                 )
-
-    def test_interlace_write(self):
-        """Adam7 interlace writing.
-        For each test image in the PngSuite, write an interlaced
-        and a straightlaced version.  Decode both, and compare results.
-        """
-        # Not such a great test, because the only way we can check what
-        # we have written is to read it back again.
-
-        for name, bytes in pngsuite.png.items():
-            # Only certain colour types supported for this test.
-            if name[3:5] not in ["n0", "n2", "n4", "n6"]:
-                continue
-            with self.subTest(target=name):
-                it = png.Reader(bytes=bytes)
-                x, y, pixels, meta = it.read()
-                pngi = topngbytes(
-                    "adam7wn" + name + ".png",
-                    pixels,
-                    x=x,
-                    y=y,
-                    bitdepth=it.bitdepth,
-                    greyscale=it.greyscale,
-                    alpha=it.alpha,
-                    transparent=it.transparent,
-                    interlace=False,
-                )
-                x, y, ps, meta = png.Reader(bytes=pngi).read()
-                it = png.Reader(bytes=bytes)
-                x, y, pixels, meta = it.read()
-                pngs = topngbytes(
-                    "adam7wi" + name + ".png",
-                    pixels,
-                    x=x,
-                    y=y,
-                    bitdepth=it.bitdepth,
-                    greyscale=it.greyscale,
-                    alpha=it.alpha,
-                    transparent=it.transparent,
-                    interlace=True,
-                )
-                x, y, pi, meta = png.Reader(bytes=pngs).read()
-                self.assertEqual(
-                    [list(row) for row in ps], [list(row) for row in pi]
-                )
-
-    def test_interlace_write_array_bytes(self):
-        """
-        Test that when using `write_array` a bytes instance
-        can be used.
-        As per https://github.com/drj11/pypng/issues/65
-        """
-
-        f = BytesIO()
-        w = png.Writer(3, 2, interlace=True, greyscale=True)
-        w.write_array(f, bytes([0x55, 0xAA, 0xFF, 0xAA, 0x55, 0x00]))
 
     def test_palette_info(self):
         """Test that a palette PNG returns the palette in info."""
@@ -358,6 +304,7 @@ class Test(unittest.TestCase):
     def test_deepen_palette(self):
         """Test that palette bitdepth can be increased,
         without change of pixel values."""
+
         r = png.Reader(bytes=pngsuite.basn3p04)
         x, y, pixels, info = r.read()
         pixels = [list(row) for row in pixels]
@@ -445,14 +392,8 @@ class Test(unittest.TestCase):
         )
 
     def test_write_length(self):
-        """Test row length is returned consistently from Writer.write()"""
+        """Test row length is returned from Writer.write()"""
         w = png.Writer(1, 2)
-        o = BytesIO()
-        rows = [[1], [1]]
-        row_count = w.write(o, rows)
-        self.assertEqual(row_count, 2)
-
-        w = png.Writer(1, 2, interlace=True)
         o = BytesIO()
         rows = [[1], [1]]
         row_count = w.write(o, rows)
@@ -515,7 +456,7 @@ class Test(unittest.TestCase):
         self.assertEqual(len(pixels), 2)
         self.assertEqual(len(pixels[0]), 16)
 
-    def test_interlaced_array(self):
+    def test_read_interlaced_array(self):
         """Reading an interlaced PNG yields each row as an array."""
         r = png.Reader(bytes=pngsuite.basi0g08)
         list(r.read()[2])[0].tobytes
@@ -1301,7 +1242,7 @@ class Test(unittest.TestCase):
                 continue
             with self.subTest(target=path):
                 status = os.system(path)
-                self.assertEqual(status, 0)
+                self.assertEqual(status, 0, "Failed: %r" % path)
 
 
 def read_modify_chunks(modify_chunk):
