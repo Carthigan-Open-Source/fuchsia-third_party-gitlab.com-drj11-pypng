@@ -54,7 +54,7 @@ assert plane_count == 3
 # which is large enough to hold any pixel value for any PNG image but
 # uses 4 bytes per value when 1 or 2 would be enough.
 # --- extract 001 start
-image_2d = numpy.vstack(map(numpy.uint16, pngdata))
+image_2d = numpy.vstack([numpy.uint16(r) for r in pngdata])
 # --- extract 001 end
 
 del pngReader
