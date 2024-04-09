@@ -30,11 +30,6 @@ import zlib
 from array import array
 from io import BytesIO
 
-try:
-    import numpy
-except ImportError:
-    numpy = False
-
 import png
 import pngsuite
 
@@ -923,16 +918,12 @@ class Test(unittest.TestCase):
         i = ([x, x, x] for x in i)
         self.assertRaises(png.ProtocolError, png.from_array, i, "RGB;5")
 
-    # numpy dependent tests.
+    def test_array_L16(self):
+        """array with L16."""
 
-    def test_numpy_uint16(self):
-        """numpy uint16."""
-
-        numpy or self.skipTest("numpy is not available")
-
-        rows = [[numpy.uint16(x) for x in range(0, 0x10000, 0x5555)]]
+        rows = [array("H", list(range(0, 0x10000, 0x5555)))]
         topngbytes(
-            "numpyuint16.png",
+            "arrayL16.png",
             rows,
             4,
             1,
@@ -941,14 +932,12 @@ class Test(unittest.TestCase):
             bitdepth=16,
         )
 
-    def test_numpy_uint8(self):
-        """numpy uint8."""
+    def test_array_L8(self):
+        """array with L8."""
 
-        numpy or self.skipTest("numpy is not available")
-
-        rows = [[numpy.uint8(x) for x in range(0, 0x100, 0x55)]]
+        rows = [array("B", [0x00, 0x55, 0xAA, 0xFF])]
         topngbytes(
-            "numpyuint8.png",
+            "arrayL8.png",
             rows,
             4,
             1,
@@ -957,51 +946,12 @@ class Test(unittest.TestCase):
             bitdepth=8,
         )
 
-    def test_numpy_bool(self):
-        """numpy bool."""
+    def test_array_wide(self):
+        """array too wide."""
 
-        numpy or self.skipTest("numpy is not available")
-
-        rows = numpy.array([[0, 1]], dtype=bool)
+        rows = [array("H", [0, 0x5555]), array("H", [0x5555, 0xAAAA])]
         img = png.from_array(rows, "L")
-        assert img.info["bitdepth"] == 1
-
-    def test_numpy_array(self):
-        """numpy array."""
-
-        numpy or self.skipTest("numpy is not available")
-
-        pixels = numpy.array([[0, 0x5555], [0x5555, 0xAAAA]], numpy.uint16)
-        img = png.from_array(pixels, "L")
         img.write(BytesIO())
-
-    def test_numpy_tranpose(self):
-        """Transposed numpy array (works when copied)."""
-
-        # See https://github.com/drj11/pypng/issues/91
-
-        numpy or self.skipTest("numpy is not available")
-
-        a = numpy.array([[0, 0x55], [0x55, 0xAA]], numpy.uint8)
-        # I assert it's a bug in numpy that the copy is required here.
-        # But while it is required, I may as well test that it does work.
-        aT = numpy.transpose(a).copy()
-        img = png.from_array(aT, mode="L")
-        img.write(BytesIO())
-
-    def test_numpy_palette(self):
-        """numpy palette."""
-
-        numpy or self.skipTest("numpy is not available")
-
-        s = ["110010010011", "101011010100", "110010110101", "100010010011"]
-
-        s = [[int(p) for p in row] for row in s]
-
-        palette = [(0x55, 0x55, 0x55), (0xFF, 0x99, 0x99)]
-        # Creates a 2x3 array
-        pnp = numpy.array(palette)
-        png.Writer(len(s[0]), len(s), palette=pnp, bitdepth=1)
 
     # Filters and unfilters
 

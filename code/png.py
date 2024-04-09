@@ -1061,15 +1061,21 @@ def from_array(a, mode=None, info={}):
     One application of this function is easy PIL-style saving:
     ``png.from_array(pixels, 'L').save('foo.png')``.
 
+    Python doesn't really have 2-dimensional arrays,
+    a sequence of sequences should be supplied (list of array,
+    list of list, or similar).
+
     Unless they are specified using the *info* parameter,
     the PNG's height and width are taken from the array size.
-    The first axis is the height; the second axis is the
-    ravelled width and channel index.
-    The array is treated is a sequence of rows,
-    each row being a sequence of values (``width*channels`` in number).
-    So an RGB image that is 16 pixels high and 8 wide will
-    occupy a 2-dimensional array that is 16x24
-    (each row will be 8*3 = 24 sample values).
+    The height is the length of the sequence `a`;
+    the width is the length of the first row divided by the
+    number of channels.
+
+    The argument `a` is assumed to be a sequence of rows,
+    each row being a sequence of values (`width*channels` in number).
+    So an RGB image that is 20 pixels high and 32 wide will
+    occupy a 2-dimensional array that is 20x96
+    (each row will be 32*3 = 96 sample values).
 
     *mode* is a string that specifies the image colour format in a
     PIL-style mode.  It can be:
@@ -1083,38 +1089,23 @@ def from_array(a, mode=None, info={}):
     ``'RGBA'``
       colour image with alpha (4 channel)
 
-    The mode string can also specify the bit depth
-    (overriding how this function normally derives the bit depth,
-    see below).
-    Appending ``';16'`` to the mode will cause the PNG to be
-    16 bits per channel;
+    The bit depth defaults to 8, but can be changed by
+    appending `';16'` to the mode;
     any decimal from 1 to 16 can be used to specify the bit depth.
 
-    When a 2-dimensional array is used *mode* determines how many
-    channels the image has, and so allows the width to be derived from
-    the second array dimension.
+    *mode* determines how many channels the image has, and
+    so allows the width to be derived from the row length
+    (the second array dimension).
 
-    The array is expected to be a ``numpy`` array,
-    but it can be any suitable Python sequence.
-    For example, a list of lists can be used:
+    Canonically the argument `a` is a list of lists:
     ``png.from_array([[0, 255, 0], [255, 0, 255]], 'L')``.
+    Other forms may be suitable, particular if they are made
+    from Python Standard Library types.
     The exact rules are: ``len(a)`` gives the first dimension, height;
     ``len(a[0])`` gives the second dimension.
     It's slightly more complicated than that because
     an iterator of rows can be used, and it all still works.
     Using an iterator allows data to be streamed efficiently.
-
-    The bit depth of the PNG is normally taken from
-    the array element's datatype
-    (but if *mode* specifies a bitdepth then that is used instead).
-    The array element's datatype is determined in a way which
-    is supposed to work both for ``numpy`` arrays and for Python
-    ``array.array`` objects.
-    A 1 byte datatype will give a bit depth of 8,
-    a 2 byte datatype will give a bit depth of 16.
-    If the datatype does not have an implicit size,
-    like the above example where it is a plain Python list of lists,
-    then a default of 8 is used.
 
     The *info* parameter is a dictionary that can
     be used to specify metadata (in the same style as
@@ -1127,8 +1118,8 @@ def from_array(a, mode=None, info={}):
     width
       overrides the width derived from the array dimensions.
     bitdepth
-      overrides the bit depth derived from the element datatype
-      (but must match *mode* if that also specifies a bit depth).
+      select bit depth
+      (must match *mode* if that also specifies a bit depth).
 
     Generally anything specified in the *info* dictionary will
     override any implicit choices that this function would otherwise make,
@@ -1194,37 +1185,18 @@ def from_array(a, mode=None, info={}):
         if info['planes'] != planes:
             raise Error("info['planes'] should match mode.")
 
-    # In order to work out whether we the array is 2D or 3D we need its
-    # first row, which requires that we take a copy of its iterator.
-    # We may also need the first row to derive width and bitdepth.
+    # The first row is required to derive width and bitdepth.
+    # Which is why we need a copy of its iterator.
     a, t = itertools.tee(a)
     row = next(t)
     del t
 
-    testelement = row
     if 'width' not in info:
         width = len(row) // planes
         info['width'] = width
 
     if 'bitdepth' not in info:
-        try:
-            dtype = testelement.dtype
-            # goto the "else:" clause.  Sorry.
-        except AttributeError:
-            try:
-                # Try a Python array.array.
-                bitdepth = 8 * testelement.itemsize
-            except AttributeError:
-                # We can't determine it from the array element's datatype,
-                # use a default of 8.
-                bitdepth = 8
-        else:
-            # If we got here without exception,
-            # we now assume that the array is a numpy array.
-            if dtype.kind == 'b':
-                bitdepth = 1
-            else:
-                bitdepth = 8 * dtype.itemsize
+        bitdepth = 8
         info['bitdepth'] = bitdepth
 
     for thing in ["width", "height", "bitdepth", "greyscale", "alpha"]:
