@@ -876,7 +876,8 @@ class Test(unittest.TestCase):
         For coverage.
         """
         img = png.from_array(
-            [[0, 0x33, 0x66], [0xFF, 0xCC, 0x99]], "L", info=dict(size=(3, 2))
+            [[0, 0x33, 0x66], [0xFF, 0xCC, 0x99]], "L",
+              info=dict(width=3, height=2),
         )
         img.write(BytesIO())
 
@@ -886,6 +887,9 @@ class Test(unittest.TestCase):
         ).write(BytesIO())
 
     def test_from_array_LA_alpha_bad(self):
+        """Test that inconsistent `mode` and `info` arguments
+        in alpha raises error."""
+
         self.assertRaises(
             png.ProtocolError,
             png.from_array,
@@ -895,6 +899,9 @@ class Test(unittest.TestCase):
         )
 
     def test_from_array_LA_grey_bad(self):
+        """Test that inconsistent `mode` and `info` arguments
+        in greyscale raises error."""
+
         self.assertRaises(
             png.ProtocolError,
             png.from_array,
@@ -904,6 +911,9 @@ class Test(unittest.TestCase):
         )
 
     def test_from_array_LA_bitdepth_bad(self):
+        """Test that inconsistent `mode` and `info` arguments
+        in bitdepth raises error."""
+
         self.assertRaises(
             png.ProtocolError,
             png.from_array,
@@ -914,6 +924,7 @@ class Test(unittest.TestCase):
 
     def test_from_array_iterator_height(self):
         """Row iterator without height raises Error."""
+
         i = itertools.islice(itertools.count(10), 20)
         i = ([x, x, x] for x in i)
         self.assertRaises(png.ProtocolError, png.from_array, i, "RGB;5")
