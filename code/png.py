@@ -751,7 +751,7 @@ class Writer:
 
         # data accumulates bytes to be compressed for the IDAT chunk;
         # it's compressed when sufficiently large.
-        data = bytearray()
+        data = array("B")
 
         # raise i scope out of the for loop. set to -1, because the for loop
         # sets i to 0 on the first pass

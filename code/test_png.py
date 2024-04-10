@@ -947,11 +947,12 @@ class Test(unittest.TestCase):
         )
 
     def test_array_wide(self):
-        """array too wide."""
+        """H array for bitdepth 8 should cause error."""
 
         rows = [array("H", [0, 0x5555]), array("H", [0x5555, 0xAAAA])]
         img = png.from_array(rows, "L")
-        img.write(BytesIO())
+        bs = BytesIO()
+        self.assertRaises(Exception, img.write, bs)
 
     # Filters and unfilters
 
