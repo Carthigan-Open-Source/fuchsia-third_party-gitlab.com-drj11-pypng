@@ -74,12 +74,18 @@ Fix `Reader.asDirect()` so that `transparent` is removed from
 the `info` dict; previously passing such an `info` dict to
 `png.Writer()` would raise an exception.
 
+Many non-core features and facilities have been removed or
+cut-back in order to simplify the library, reduce code, and
+reduce exposed surface.
+
 Removed interlaced output: It is no longer possible to write PNG
 images that are interlaced.
 
 Breaking API change: the `interlace` keyword has been removed
 from the `Writer` class; and removed from the `info` dict
 returned by methods of the `Reader` class.
+
+Removed `size` key from `info` argument to `from_array`.
 
 
 ### Release 0.20231004.0

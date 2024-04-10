@@ -1164,14 +1164,7 @@ def from_array(a, mode=None, info={}):
 
     # Fill in and/or check entries in *info*.
     # Dimensions.
-    width, height = check_sizes(
-        info.get("size"),
-        info.get("width"),
-        info.get("height"))
-    if width:
-        info["width"] = width
-    if height:
-        info["height"] = height
+    width = info.get("width")
 
     if "height" not in info:
         try:
@@ -1179,6 +1172,7 @@ def from_array(a, mode=None, info={}):
         except TypeError:
             raise ProtocolError(
                 "len(a) does not work, supply info['height'] instead.")
+    height = info["height"]
 
     planes = len(mode)
     if 'planes' in info:
