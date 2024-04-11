@@ -659,9 +659,10 @@ class Writer:
         Write a PNG image to the output file.
         `rows` should be an iterable that yields each row
         (each row is a sequence of values).
-        The rows should be the rows of the original image,
-        so there should be ``self.height`` rows of
-        ``self.width * self.planes`` values.
+        The first `self.height` rows will be used for the PNG file.
+        Extra rows are left unconsumed, but insufficient rows
+        will raise a `ProtocolError`.
+        Each row should have `self.width * self.planes` values.
         """
 
         # Values per row
@@ -688,12 +689,7 @@ class Writer:
                     )
                 yield row
 
-        nrows = self.write_passes(outfile, check_rows(rows))
-        if nrows != self.height:
-            raise ProtocolError(
-                "rows supplied (%d) does not match height (%d)" % (nrows, self.height)
-            )
-        return nrows
+        return self.write_passes(outfile, check_rows(rows))
 
     def write_passes(self, outfile, rows):
         """
@@ -757,9 +753,12 @@ class Writer:
         data = array("B")
 
         # raise i scope out of the for loop. set to -1, because the for loop
-        # sets i to 0 on the first pass
-        i = -1
-        for i, row in enumerate(rows):
+        irows = iter(rows)
+        for i in range(self.height):
+            try:
+                row = next(irows)
+            except StopIteration:
+                raise ProtocolError("Not enough rows: %d supplied; %d required" % (i, self.height))
             # Add "None" filter type.
             # Currently, it's essential that this filter type be used
             # for every scanline as
@@ -781,7 +780,6 @@ class Writer:
             write_chunk(outfile, b"IDAT", compressed + flushed)
         # https://www.w3.org/TR/PNG/#11IEND
         write_chunk(outfile, b"IEND")
-        return i + 1
 
     def write_preamble(self, outfile):
         # https://www.w3.org/TR/PNG/#5PNG-file-signature

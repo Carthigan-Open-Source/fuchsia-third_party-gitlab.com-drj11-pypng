@@ -363,36 +363,13 @@ class Test(unittest.TestCase):
             w.write(o, rows)
 
     def test_write_empty(self):
-        """Test writing an empty file expecting an error."""
+        """Test writing no rows raise expected error."""
         w = png.Writer(1, 1)
         o = BytesIO()
         empty = []
 
-        with self.assertRaises(png.ProtocolError) as cm:
-            try:
-                w.write(o, empty)
-            except UnboundLocalError as e:
-                """
-                Protect against:
-                File "test_png.py", line 399, in test_write_empty
-                w.write(o, empty)
-                UnboundLocalError: local variable 'i' referenced before
-                assignment
-                """
-                self.fail("UnexpectedLocalError exception: {}".format(e))
-
-        self.assertEqual(
-            str(cm.exception),
-            "ProtocolError: rows supplied (0) does not match height (1)",
-        )
-
-    def test_write_length(self):
-        """Test row length is returned from Writer.write()"""
-        w = png.Writer(1, 2)
-        o = BytesIO()
-        rows = [[1], [1]]
-        row_count = w.write(o, rows)
-        self.assertEqual(row_count, 2)
+        with self.assertRaises(png.ProtocolError):
+            w.write(o, empty)
 
     def test_write_background_colour(self):
         """Test that background keyword works."""
@@ -1093,14 +1070,6 @@ class Test(unittest.TestCase):
         self.assertRaises(
             png.ProtocolError, png.Writer, 1, 4, bitdepth=2, palette=[a, b, c]
         )
-
-    def test_wrong_rows(self):
-        """
-        Wrong number of rows.
-        """
-        rows = [[0, 0xAA], [0x55, 0xFF]]
-        w = png.Writer(size=(2, 1))
-        self.assertRaises(png.ProtocolError, w.write, BytesIO(), rows)
 
     def test_write_palette_bad_fraction(self):
         """Palette with fractions should raise error."""
