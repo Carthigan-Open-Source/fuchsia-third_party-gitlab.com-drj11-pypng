@@ -105,10 +105,12 @@ class Test(unittest.TestCase):
         source_pixels = bytearray(mask & x for x in range(1, 256))
         w.write_array(f, source_pixels)
         r = png.Reader(bytes=f.getvalue())
-        x, y, pixels, meta = r.asDirect()
+        x, y, pixels, info = r.asDirect()
         self.assertEqual(x, 15)
         self.assertEqual(y, 17)
-        self.assertEqual(list(itertools.chain(*pixels)), list(source_pixels))
+        rbitdepth = info["bitdepth"]
+        shift = rbitdepth - n
+        self.assertEqual([v >> shift for v in itertools.chain(*pixels)], list(source_pixels))
 
     def test_L2(self):
         """Test L2."""
