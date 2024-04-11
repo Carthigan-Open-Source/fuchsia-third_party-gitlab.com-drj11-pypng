@@ -111,17 +111,17 @@ class Test(unittest.TestCase):
         self.assertEqual(list(itertools.chain(*pixels)), list(source_pixels))
 
     def test_L2(self):
-        """Test L2 (and asRGB8)."""
+        """Test L2."""
         w = png.Writer(1, 4, greyscale=True, bitdepth=2)
         f = BytesIO()
         w.write_array(f, array("B", range(4)))
         r = png.Reader(bytes=f.getvalue())
-        x, y, pixels, meta = r.asRGB8()
+        x, y, pixels, info = r.asDirect()
         self.assertEqual(x, 1)
         self.assertEqual(y, 4)
         for i, row in enumerate(pixels):
-            self.assertEqual(len(row), 3)
-            self.assertEqual(list(row), [0x55 * i] * 3)
+            self.assertEqual(len(row), 1)
+            self.assertEqual(list(row), [i])
 
     def test_LA4(self):
         """Create an LA image with bitdepth 4."""
@@ -140,9 +140,9 @@ class Test(unittest.TestCase):
         a, b, c = _palette3
         w = png.Writer(1, 4, bitdepth=2, palette=_palette3)
         f = BytesIO()
-        w.write_array(f, array("B", (0, 1, 1, 2)))
+        w.write_array(f, array("B", [0, 1, 1, 2]))
         r = png.Reader(bytes=f.getvalue())
-        x, y, pixels, meta = r.asRGB8()
+        x, y, pixels, meta = r.asDirect()
         self.assertEqual(x, 1)
         self.assertEqual(y, 4)
         self.assertEqual(
@@ -160,24 +160,24 @@ class Test(unittest.TestCase):
         f = BytesIO()
         w.write_array(f, array("B", (4, 3, 2, 3, 2, 0, 2, 0, 1)))
         r = png.Reader(bytes=f.getvalue())
-        x, y, pixels, meta = r.asRGBA8()
+        x, y, pixels, meta = r.asDirect()
         self.assertEqual(x, 3)
         self.assertEqual(y, 3)
         c = c + (255,)
         d = d + (255,)
         e = e + (255,)
         boxed = [(e, d, c), (d, c, a), (c, a, b)]
-        flat = map(lambda row: itertools.chain(*row), boxed)
+        flat = [itertools.chain(*row) for row in boxed]
         self.assertEqual(
             [list(row) for row in pixels], [list(row) for row in flat]
         )
 
     def test_RGB_to_RGBA(self):
-        """asRGBA8() on colour type 2 source."""
+        """asRGBA() on colour type 2 source."""
         # Test for Issue 26 (googlecode)
         # Also test that png.Reader can take a "file-like" object.
-        r = png.Reader(BytesIO(pngsuite.basn2c08))
-        x, y, pixels, meta = r.asRGBA8()
+        r = png.Reader(file=BytesIO(pngsuite.basn2c08))
+        x, y, pixels, meta = r.asRGBA()
         # Test the pixels at row 9 columns 0 and 1.
         row9 = list(pixels)[9]
         self.assertEqual(
@@ -223,7 +223,7 @@ class Test(unittest.TestCase):
         "Test colour type 2 and tRNS chunk."
         # Test for Issue 25 (googlecode)
         r = png.Reader(bytes=pngsuite.tbrn2c08)
-        x, y, pixels, meta = r.asRGBA8()
+        x, y, pixels, meta = r.asRGBA()
         # I just happen to know that the first pixel is transparent.
         # In particular it should be #7f7f7f00
         row0 = list(pixels)[0]

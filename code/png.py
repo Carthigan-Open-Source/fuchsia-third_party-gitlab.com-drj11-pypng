@@ -1980,59 +1980,6 @@ class Reader:
             pixels = itershift(pixels)
         return x, y, pixels, info
 
-    def _as_rescale(self, get, targetbitdepth):
-        """Helper used by :meth:`asRGB8` and :meth:`asRGBA8`."""
-
-        width, height, pixels, info = get()
-        maxval = 2 ** info["bitdepth"] - 1
-        targetmaxval = 2 ** targetbitdepth - 1
-        factor = float(targetmaxval) / float(maxval)
-        info["bitdepth"] = targetbitdepth
-
-        def iterscale():
-            for row in pixels:
-                yield [int(round(x * factor)) for x in row]
-
-        if maxval == targetmaxval:
-            return width, height, pixels, info
-        else:
-            return width, height, iterscale(), info
-
-    def asRGB8(self):
-        """
-        Return the image data as an RGB pixels with 8-bits per sample.
-        This is like the :meth:`asRGB` method except that
-        this method additionally rescales the values so that
-        they are all between 0 and 255 (8-bit).
-        In the case where the source image has a bit depth < 8
-        the transformation preserves all the information;
-        where the source image has bit depth > 8, then
-        rescaling to 8-bit values loses precision.
-        No dithering is performed.
-        Like :meth:`asRGB`,
-        an alpha channel in the source image will raise an exception.
-
-        This function returns a 4-tuple:
-        (*width*, *height*, *rows*, *info*).
-        *width*, *height*, *info* are as per the :meth:`read` method.
-
-        *rows* is the pixel data as a sequence of rows.
-        """
-
-        return self._as_rescale(self.asRGB, 8)
-
-    def asRGBA8(self):
-        """
-        Return the image data as RGBA pixels with 8-bits per sample.
-        This method is similar to :meth:`asRGB8` and :meth:`asRGBA`:
-        The result pixels have an alpha channel, *and*
-        values are rescaled to the range 0 to 255.
-        The alpha channel is synthesized if necessary
-        (with a small speed penalty).
-        """
-
-        return self._as_rescale(self.asRGBA, 8)
-
     def asRGB(self):
         """
         Return image as RGB pixels.

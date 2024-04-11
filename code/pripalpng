@@ -82,9 +82,9 @@ def asRGBorA8(reader):
     """
     _, _, _, info = reader.read()
     if info["alpha"]:
-        return reader.asRGBA8()
+        return reader.asRGBA()
     else:
-        return reader.asRGB8()
+        return reader.asRGB()
 
 
 def main(argv=None):
