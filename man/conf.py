@@ -9,7 +9,7 @@ import sys
 import os
 
 # So that local modules get picked up, and picked up first.
-sys.path.insert(0, os.path.abspath('../code'))
+sys.path.insert(0, os.path.abspath("../code"))
 
 # Read some values from setup.cfg
 setup_path = "../setup.cfg"
@@ -22,32 +22,32 @@ _Release = sconf["metadata"]["version"]
 # General configuration
 # ---------------------
 
-extensions = ['sphinx.ext.autodoc']
+extensions = ["sphinx.ext.autodoc"]
 templates_path = []
-source_suffix = '.rst'
-master_doc = 'index'
-project = 'PyPNG'
-copyright = f'2009, 2010, 2012, 2016, 2018 to 2024 {_Author}'
+source_suffix = ".rst"
+master_doc = "index"
+project = "PyPNG"
+copyright = f"2009, 2010, 2012, 2016, 2018 to 2024 {_Author}"
 release = _Release
-version = release[:release.rfind('.')]
-language = 'en'
-today_fmt = '%Y-%m-%d'
-exclude_trees = ['build']
+version = release[: release.rfind(".")]
+language = "en"
+today_fmt = "%Y-%m-%d"
+exclude_trees = ["build"]
 
 
 # Options for HTML output
 # -----------------------
 
 html_static_path = []
-html_last_updated_fmt = '%Y-%m-%dT%H:%M:%S'
-htmlhelp_basename = 'PyPNGdoc'
+html_last_updated_fmt = "%Y-%m-%dT%H:%M:%S"
+htmlhelp_basename = "PyPNGdoc"
 
 
 # Options for LaTeX output
 # ------------------------
 
 # The paper size ('letter' or 'a4').
-latex_paper_size = 'a4'
+latex_paper_size = "a4"
 
 # The font size ('10pt', '11pt' or '12pt').
 # latex_font_size = '10pt'
@@ -56,8 +56,7 @@ latex_paper_size = 'a4'
 # (source start file, target name,
 #  title, author, document class [howto/manual]).
 latex_documents = [
-  ('index', 'PyPNG.tex',
-   'PyPNG Documentation', 'David Jones', 'manual'),
+    ("index", "PyPNG.tex", "PyPNG Documentation", "David Jones", "manual"),
 ]
 
 # The name of an image file (relative to this directory) to place at the top of
@@ -65,4 +64,4 @@ latex_documents = [
 # latex_logo = None
 
 # http://sphinx.pocoo.org/ext/autodoc.html?highlight=__init__
-autoclass_content = 'both'
+autoclass_content = "both"
