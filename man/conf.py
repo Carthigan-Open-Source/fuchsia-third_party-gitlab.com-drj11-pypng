@@ -3,16 +3,21 @@
 # Then brutally hacked down by drj.
 # See http://sphinx.pocoo.org/config.html
 
+# https://docs.python.org/3.11/library/configparser.html
+import configparser
 import sys
 import os
 
 # So that local modules get picked up, and picked up first.
 sys.path.insert(0, os.path.abspath('../code'))
-# So that setup.py can be picked up and used for its conf member
-sys.path.insert(0, os.path.abspath('..'))
 
-# Expecting to find ../setup.py
-from setup import conf  # noqa: E402
+# Read some values from setup.cfg
+setup_path = "../setup.cfg"
+# Setup Configuration
+sconf = configparser.ConfigParser()
+sconf.read(setup_path)
+_Author = sconf["metadata"]["author"]
+_Release = sconf["metadata"]["version"]
 
 # General configuration
 # ---------------------
@@ -21,9 +26,9 @@ extensions = ['sphinx.ext.autodoc']
 templates_path = []
 source_suffix = '.rst'
 master_doc = 'index'
-project = u'PyPNG'
-copyright = u'2009, 2010, 2012, 2016, 2018 ' + conf['author']
-release = conf['version']
+project = 'PyPNG'
+copyright = f'2009, 2010, 2012, 2016, 2018 to 2024 {_Author}'
+release = _Release
 version = release[:release.rfind('.')]
 language = 'en'
 today_fmt = '%Y-%m-%d'
@@ -51,8 +56,8 @@ latex_paper_size = 'a4'
 # (source start file, target name,
 #  title, author, document class [howto/manual]).
 latex_documents = [
-  ('index', 'PyPNG.tex', u'PyPNG Documentation',
-   u'David Jones', 'manual'),
+  ('index', 'PyPNG.tex',
+   'PyPNG Documentation', 'David Jones', 'manual'),
 ]
 
 # The name of an image file (relative to this directory) to place at the top of
