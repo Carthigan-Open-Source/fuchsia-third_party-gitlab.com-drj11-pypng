@@ -236,7 +236,7 @@ integers less than 4, because the image has a bit depth of 2.
 NumPy
 -----
 
-`NumPy <http://www.numpy.org/>`_ is a package for scientific computing with Python.
+`NumPy <https://numpy.org/>`_ is a package for scientific computing with Python.
 It is not part of a standard Python installation, and
 therefore only gets minimal support from PyPNG.
 
