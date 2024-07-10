@@ -252,7 +252,7 @@ However, there are some caveats, because NumPy arrays do not
 behave like Python sequences in the right way in all
 circumstances (for example after a resshape or a transpose).
 Usually a sufficient workaround is to ``.copy()`` the Numpy array
-or convert to a true Python ``array.array`` array.
+or convert to a true Python `array.array <https://docs.python.org/3/library/array.html#array.array>`_ array.
 
 There used to be more examples here, but
 frankly i'm fed up with NumPy changing details of their types
