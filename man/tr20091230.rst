@@ -7,6 +7,9 @@ How fast is PyPNG?
 This PyPNG Technical Report intends to give a rough idea of how fast
 PyPNG is and how aspects of its API and the PNG files affect its speed.
 
+In 2024 I'm adding to note to say that this report is now very
+old, but the primary conclusions will still be roughly the same.
+
 General Notes
 -------------
 

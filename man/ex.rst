@@ -242,7 +242,7 @@ therefore only gets minimal support from PyPNG.
 
 For reading note that
 
-  numpy.vstack([numpy.uint8(row) for row in rows])
+numpy.vstack([numpy.uint8(row) for row in rows])
 
 is usually sufficient to read all the rows into a NumPy array.
 

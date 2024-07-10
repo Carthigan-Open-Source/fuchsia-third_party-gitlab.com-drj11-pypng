@@ -16,18 +16,23 @@ Critical Chunks
 ^^^^^^^^
 
 Generated automatically by PyPNG.  The ``IHDR`` chunk specifies image
-size, colour model, bit depth, and interlacing.  All possible
-(valid) combinations can be produced with suitable arguments to the
-:meth:`png.Writer` class.
+size, colour model, bit depth, and interlacing.
+PyPNG supports all valid combinations, except for interlacing.
+The PNG spec has only 2 values for interlacing and has done for
+years: no interlacing, and Adam7.
+PyPNG supports either option when reading a PNG file, but
+when writing only supports no interlacing.
+Versions released prior to 2024 did support interlaced writing,
+if you want to poke about in the archives.
 
 ``PLTE``
 ^^^^^^^^
 
-Correctly handled when a PNG image is read.  Can be generated for a
-colour type 3 image by using the ``palette`` argument to the
-:meth:`png.Writer` class.  PNG images with colour types other than 3 can
-also have a ``PLTE`` chunk (a suggested palette); it is not currently
-possible to add a ``PLTE`` chunk for these images using PyPNG.
+Correctly handled when a PNG image is read.
+For writing, use the ``palette`` argument to the
+:meth:`png.Writer` class.
+This can work with PNG colour type 3 (palette required), and
+other colour types (palette optional).
 
 ``IDAT``
 ^^^^^^^^
@@ -48,11 +53,15 @@ Ancillary Chunks
 ``tRNS``
 ^^^^^^^^
 
-Generated for most colour types when the ``transparent`` argument is
+When writing,
+generated for most colour types when the ``transparent`` argument is
 supplied to the :meth:`png.Writer` to specify a transparent colour.  For
 colour type 3, colour mapped images, a ``tRNS`` chunk will be generated
 automatically from the ``palette`` argument when a palette with alpha
 (opacity) values is supplied.
+
+When reading will be processed into the alpha channel (if the
+appropriate method is used).
 
 ``cHRM``
 ^^^^^^^^
@@ -67,10 +76,21 @@ point gamma value; this value is returned in the ``info`` dictionary:
 ``info['gamma']``.  When writing, the ``gamma`` argument to the
 :meth:`png.Writer` class will generate a ``gAMA`` chunk.
 
+Note that there is no code to adjust the pixel values for gamma.
+Your code has to do that, if you want it.
+
 ``iCCP``
 ^^^^^^^^
 
+International Color Consortium Profile.
+
 Ignored when reading.  Not generated.
+
+The support `prichunkpng` command line tool can add an ``iCCP``
+chunk; and the not so supported `iccp.py` script can extract one
+from a PNG file and display one in "readable" format.
+The not so supported ``mkiccp.py`` script can make certain ICC
+Profiles.
 
 ``sBIT``
 ^^^^^^^^
@@ -121,9 +141,11 @@ Ignored when reading.  Not generated.
 ^^^^^^^^
 
 When a PNG image is read, a ``pHYs`` chunk will add the ``physical`` key to
-the ``info`` dictionary. When writing a PNG image, a ``pHYs`` chunk will
-be generated if ``x_pixels_per_unit`` and ``y_pixels_per_unit`` is not ``None``
-(default: ``None``).
+the ``info`` dictionary.
+When writing a PNG image, a ``pHYs`` chunk will
+be generated if ``x_pixels_per_unit`` and ``y_pixels_per_unit``
+is not ``None``.
+The default is to not write this chunk.
 
 ``sPLT``
 ^^^^^^^^
@@ -138,7 +160,8 @@ Ignored when reading.  Not generated.
 Non-standard Chunks
 -------------------
 
-Generally it is not possible to generate PNG images with any other chunk
-types.  When reading a PNG image, processing it using the chunk
+Generally it is not possible using PyPNG to generate PNG images with
+any other chunk types.
+When reading a PNG image, processing it using the chunk
 interface, ``png.Reader.chunks``, will allow any chunk to be processed
 (by user code).
