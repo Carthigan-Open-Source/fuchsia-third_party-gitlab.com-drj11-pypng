@@ -8,6 +8,7 @@ drj@pobox.com
 PNG module for Python. PyPNG is written entirely in Python.
 
 - PyPNG home page: https://gitlab.com/drj11/pypng/
+- PyPNG documentation: https://drj11.gitlab.io/pypng/
 - PyPNG mailing list: https://groups.google.com/forum/#!forum/pypng-users
 
 
@@ -18,9 +19,15 @@ PNG module for Python. PyPNG is written entirely in Python.
                     [0, 255, 255, 0]], 'L').save("small_smiley.png")
 
 After that, try `import png` then `help(png)`.
-Also, lickable HTML documentation appears in the `html/` directory.
-If HTML is no good then you could try the ReST sources
-in the `man/` directory.
+
+HTML documentation is available at https://drj11.gitlab.io/pypng/
+
+If you have
+[Sphinx](https://www.sphinx-doc.org/en/master/index.html)
+installed, you can build the HTML documentation
+(from the ReST sources  in the `man/` directory):
+
+    sphinx-build -N -d sphinx-crud -a man html
 
 
 ## INSTALLATION
