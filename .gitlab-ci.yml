@@ -1,7 +1,7 @@
 {
     "image": "alpine:3",
     "stages": [
-        "test"
+        "test", "deploy"
     ],
     "run test": {
         "stage": "test",
@@ -12,5 +12,23 @@
             "pwd",
             "cd code && python -m unittest"
         ]
+    },
+    "pages": {
+      "stage": "deploy",
+      "script": [
+            "apk add python3 py3-pip",
+            "env | sort",
+            "pwd",
+            "python3 -m venv venv",
+            ". venv/bin/activate",
+            "pip install -U sphinx",
+            "sphinx-build -N -d sphinx-crud -a man public"
+      ],
+      "artifacts": {
+        "paths": [ "public" ]
+      },
+      "rules": [
+        { "if": "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH" }
+      ]
     }
 }
