@@ -1384,9 +1384,9 @@ class Reader:
     def undo_filter(self, filter_type, scanline, previous):
         """
         Undo the filter for a scanline.
-        `scanline` is a sequence of bytes that
+        *scanline* is a sequence of bytes that
         does not include the initial filter type byte.
-        `previous` is decoded previous scanline
+        *previous* is decoded previous scanline
         (for straightlaced images this is the previous pixel row,
         but for interlaced images, it is
         the previous scanline in the reduced image,
@@ -1825,9 +1825,9 @@ class Reader:
 
         May use excessive memory.
 
-        `values` is a single array.
+        *values* is a single array.
 
-        The :meth:`read` method is more stream-friendly than this,
+        The `read` method is more stream-friendly than this,
         because it returns a sequence of rows.
         """
 
@@ -1841,7 +1841,7 @@ class Reader:
         Returns a palette that is a sequence of 3-tuples or 4-tuples,
         synthesizing it from the ``PLTE`` and ``tRNS`` chunks.
         These chunks should have already been processed (for example,
-        by calling the :meth:`preamble` method).
+        by calling the `preamble` method).
         All the tuples are the same size:
         3-tuples if there is no ``tRNS`` chunk,
         4-tuples when there is a ``tRNS`` chunk.
@@ -1849,7 +1849,7 @@ class Reader:
         Assumes that the image is colour type
         3 and therefore a ``PLTE`` chunk is required.
 
-        If the `alpha` argument is ``'force'`` then an alpha channel is
+        If the *alpha* argument is ``'force'`` then an alpha channel is
         always added, forcing the result to be a sequence of 4-tuples.
         """
 
@@ -1875,7 +1875,7 @@ class Reader:
         the colour value directly without needing to refer
         to palettes or transparency information.
 
-        Like the :meth:`read` method this method returns a 4-tuple:
+        Like the `read` method this method returns a 4-tuple:
 
         (*width*, *height*, *rows*, *info*)
 
@@ -1883,7 +1883,7 @@ class Reader:
         the bit depth they have in the source image.
 
         The *info* dictionary that is returned reflects
-        the `direct` format and not the original source image.
+        the *direct* format and not the original source image.
         For example, an RGB source image with a ``tRNS`` chunk
         to represent a transparent colour,
         will start with ``planes=3`` and ``alpha=False`` for the
