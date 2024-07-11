@@ -657,12 +657,14 @@ class Writer:
     def write(self, outfile, rows):
         """
         Write a PNG image to the output file.
-        `rows` should be an iterable that yields each row
+        *rows* should be an iterable that yields each row
         (each row is a sequence of values).
-        The first `self.height` rows will be used for the PNG file.
+
+        This method only consumes sufficient rows for the PNG
+        file (``self.height`` rows).
         Extra rows are left unconsumed, but insufficient rows
         will raise a `ProtocolError`.
-        Each row should have `self.width * self.planes` values.
+        Each row should have ``self.width * self.planes`` values.
         """
 
         # Values per row
@@ -695,8 +697,8 @@ class Writer:
         """
         Write a PNG image to the output file.
 
-        Most users are expected to find the :meth:`write` or
-        :meth:`write_array` method more convenient.
+        Most users are expected to find the `write` or
+        `write_array` method more convenient.
 
         The rows should be given to this method in the order that
         they appear in the output file.
@@ -705,7 +707,7 @@ class Writer:
         passing them to this function (though PyPNG no longer
         writes interlaced images).
 
-        `rows` should be an iterable that yields each row
+        *rows* should be an iterable that yields each row
         (each row being a sequence of values).
         """
 
@@ -724,12 +726,12 @@ class Writer:
 
     def write_packed(self, outfile, rows):
         """
-        Write PNG file to `outfile`.
-        `rows` should be an iterator that yields each packed row;
+        Write PNG file to *outfile*.
+        *rows* should be an iterator that yields each packed row;
         a packed row being a sequence of packed bytes.
 
         The rows have a filter byte prefixed and
-        are then compressed into one or more IDAT chunks.
+        are then compressed into one or more ``IDAT`` chunks.
         They are not processed any further,
         so if bitdepth is other than 1, 2, 4, 8, 16,
         the pixel values should have been scaled
