@@ -27,6 +27,7 @@ templates_path = []
 source_suffix = ".rst"
 master_doc = "index"
 project = "PyPNG"
+author = _Author
 copyright = f"2009, 2010, 2012, 2016, 2018 to 2024 {_Author}"
 release = _Release
 version = release[: release.rfind(".")]
