@@ -86,8 +86,8 @@ International Color Consortium Profile.
 
 Ignored when reading.  Not generated.
 
-The support `prichunkpng` command line tool can add an ``iCCP``
-chunk; and the not so supported `iccp.py` script can extract one
+The supported ``prichunkpng`` command line tool can add an ``iCCP``
+chunk; and the not so supported ``iccp.py`` script can extract one
 from a PNG file and display one in "readable" format.
 The not so supported ``mkiccp.py`` script can make certain ICC
 Profiles.
