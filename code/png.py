@@ -186,7 +186,7 @@ import zlib
 from array import array
 
 
-__all__ = ["Image", "Reader", "Writer", "write_chunks", "from_array"]
+__all__ = ["ProtocolError", "Image", "Reader", "Writer", "write_chunks", "from_array"]
 
 
 # The PNG signature.
