@@ -1060,7 +1060,7 @@ RegexModeDecode = re.compile("(LA?|RGBA?);?([0-9]*)", flags=re.IGNORECASE)
 
 def from_array(a, mode=None, info={}):
     """
-    Create a PNG :class:`Image` object from a 2-dimensional array.
+    Create a PNG `Image` object from a 2-dimensional array.
     One application of this function is easy PIL-style saving:
     ``png.from_array(pixels, 'L').save('foo.png')``.
 
@@ -1070,12 +1070,12 @@ def from_array(a, mode=None, info={}):
 
     Unless they are specified using the *info* parameter,
     the PNG's height and width are taken from the array size.
-    The height is the length of the sequence `a`;
+    The height is the length of the sequence *a*;
     the width is the length of the first row divided by the
     number of channels.
 
-    The argument `a` is assumed to be a sequence of rows,
-    each row being a sequence of values (`width*channels` in number).
+    The argument *a* is assumed to be a sequence of rows,
+    each row being a sequence of values (``width*channels`` in number).
     So an RGB image that is 20 pixels high and 32 wide will
     occupy a 2-dimensional array that is 20x96
     (each row will be 32*3 = 96 sample values).
@@ -1093,14 +1093,14 @@ def from_array(a, mode=None, info={}):
       colour image with alpha (4 channel)
 
     The bit depth defaults to 8, but can be changed by
-    appending `';16'` to the mode;
+    appending ``';16'`` to *mode*;
     any decimal from 1 to 16 can be used to specify the bit depth.
 
     *mode* determines how many channels the image has, and
     so allows the width to be derived from the row length
     (the second array dimension).
 
-    Canonically the argument `a` is a list of lists:
+    Canonically the argument *a* is a list of lists:
     ``png.from_array([[0, 255, 0], [255, 0, 255]], 'L')``.
     Other forms may be suitable, particular if they are made
     from Python Standard Library types.
@@ -1112,7 +1112,7 @@ def from_array(a, mode=None, info={}):
 
     The *info* parameter is a dictionary that can
     be used to specify metadata (in the same style as
-    the arguments to the :class:`png.Writer` class).
+    the arguments to the `png.Writer` class).
     For this function the keys that are useful are:
 
     height
