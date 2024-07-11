@@ -42,6 +42,7 @@ default_role = "py:obj"
 # Options for HTML output
 # -----------------------
 
+html_theme = "nature"
 html_static_path = []
 html_last_updated_fmt = "%Y-%m-%dT%H:%M:%S"
 htmlhelp_basename = "PyPNGdoc"
