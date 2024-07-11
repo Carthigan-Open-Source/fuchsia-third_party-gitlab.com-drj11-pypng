@@ -139,23 +139,24 @@ PyPNG is about 10 times slower.
 Channel Synthesis
 ^^^^^^^^^^^^^^^^^
 
-If you use the :meth:`asRGBA` method to ask for 4 channels and the
+If you use the `png.Reader.asRGBA` method to ask for 4 channels and the
 source PNG file has only 3 (RGB) then the alpha channel needs to be
 synthesized in Python code.  This takes a small amount of time.
-For a 4 megapixel RGB test image, :meth:`asRGB` took about 3.5
-seconds, whereas :meth:`asRGBA` took about 4.3 seconds, about 22%
+For a 4 megapixel RGB test image, `png.Reader.asRGB` took about 3.5
+seconds, whereas `~png.Reader.asRGBA` took about 4.3 seconds, about 22%
 longer.
 
-Similar the :meth:`asRGB` method when used on a greyscale PNG will
+Similar the `png.Reader.asRGB` method when used on a greyscale PNG will
 duplicate the grey channel 3 times to produce colour data.  A 4
 megapixel grey test image decoded in about 2.2 seconds using
-:meth`asDirect` (grey data), and about 2.6 seconds using :meth:`asRGB`: 
+`png.Reader.asDirect` (grey data), and about 2.6 seconds using
+`~png.Reader.asRGB`: 
 20% longer.
 
 Another time when the alpha channel is synthesized is when a ``tRNS``
 chunk is used for "1-bit" alpha (in type 2 and 4 PNGs).  For a 4
-megapixel RGB test image with a ``tRNS`` chunk, :meth:`asDirect` took
-about 12 seconds (computing the alpha channel); :meth:`read` took
+megapixel RGB test image with a ``tRNS`` chunk, `png.Reader.asDirect` took
+about 12 seconds (computing the alpha channel); `png.Reader.read` took
 about 3.6 seconds (raw RGB values, effectively ignoring the ``tRNS``
 chunk).  About 3.4 times slower.  If anyone is sufficiently motivated,
 computing the alpha channel from the ``tRNS`` chunk could probably be
