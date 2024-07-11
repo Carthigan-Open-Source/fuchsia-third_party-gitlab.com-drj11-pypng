@@ -35,7 +35,7 @@ today_fmt = "%Y-%m-%d"
 exclude_trees = ["build"]
 
 # https://web.archive.org/web/20240205115617/https://www.sphinx-doc.org/en/master/usage/referencing.html#role-any
-default_role = "any"
+default_role = "py:obj"
 
 
 # Options for HTML output

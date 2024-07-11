@@ -12,9 +12,10 @@ module for reading and writing PNG files.
 Writing
 -------
 
-The basic strategy is to create a :class:`~png.Writer` object (an instance of
-`png.Writer`) and then call its :meth:`~png.Writer.write` method
-with an open (binary) file, and the pixel data.  The `Writer` object
+The basic strategy is to create a `~png.Writer` object (an instance of
+`png.Writer`) and then call its `~png.Writer.write` method
+with a binary file (that is open for writing), and the pixel data.
+The `~png.Writer` object
 encapsulates all the information about the PNG file: image size, colour,
 bit depth, and so on.
 
@@ -193,15 +194,15 @@ This example is also available in the file ``code/exrandom.py``.
 Reading
 -------
 
-The basic strategy is to create a `Reader` object (a
-`png.Reader` instance), then call its `read` method
+The basic strategy is to create a `~png.Reader` object (a
+`png.Reader` instance), then call its `~png.Reader.read` method
 to extract the size, and pixel data.
 
 
 Reader
 ^^^^^^
 
-The `Reader` constructor can take either a filename, a file-like
+The `~png.Reader` constructor can take either a filename, a file-like
 object, or a sequence of bytes directly.  Here we use ``urllib`` to download
 a PNG file from the internet.
 
@@ -210,7 +211,7 @@ a PNG file from the internet.
 (32, 32, <itertools.imap object at 0x10b7eb0>, {'greyscale': True,
 'alpha': False, 'interlace': 0, 'bitdepth': 2, 'gamma': 1.0})
 
-The `read` method returns a 4‑tuple consisting of:
+The `~png.Reader.read` method returns a 4‑tuple consisting of:
 
 * ``width``: Width of PNG image in pixels;
 * ``height``: Height of PNG image in pixes;
@@ -230,7 +231,7 @@ array('B', [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 0, 0, 0, 0,
 
 We have extracted the top row of the image.  Note that the row itself is
 an ``array`` (see module ``array``), but in general any suitable sequence
-type may be returned by `read`.  The values in the row are all
+type may be returned by `~png.Reader.read`.  The values in the row are all
 integers less than 4, because the image has a bit depth of 2.
 
 NumPy
