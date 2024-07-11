@@ -240,11 +240,11 @@ NumPy
 It is not part of a standard Python installation, and
 therefore only gets minimal support from PyPNG.
 
-For reading note that
+For reading, consider ``vstack``::
 
-numpy.vstack([numpy.uint8(row) for row in rows])
+  numpy.vstack([numpy.uint8(row) for row in rows])
 
-is usually sufficient to read all the rows into a NumPy array.
+That is usually sufficient to read all the rows into a NumPy array.
 
 For writing a NumPy array when 2-Dimensional (rank 2) can often be used as
 an iterator of rows.
