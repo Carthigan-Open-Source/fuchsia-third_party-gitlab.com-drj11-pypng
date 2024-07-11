@@ -161,8 +161,8 @@ When the bit depth is 8 this is the same as a sequence of rows;
 when the bit depth is less than 8 (1, 2 and 4),
 several pixels are packed into each byte;
 when the bit depth is 16 each pixel value is decomposed into 2 bytes
-(and `packed` is a misnomer).
-This format is used by the :meth:`Writer.write_packed` method.
+(and *packed* is a misnomer).
+This format is used by the `Writer.write_packed` method.
 It isn't usually a convenient format,
 but may be just right if the source data for
 the PNG image comes from something that uses a similar format
@@ -1757,11 +1757,11 @@ class Reader:
     def read(self):
         """
         Read the PNG file and decode it.
-        Returns (`width`, `height`, `rows`, `info`).
+        Returns (*width*, *height*, *rows*, *info*).
 
         May use excessive memory.
 
-        `rows` is a sequence of rows;
+        *rows* is a sequence of rows;
         each row is a sequence of values.
         """
 
