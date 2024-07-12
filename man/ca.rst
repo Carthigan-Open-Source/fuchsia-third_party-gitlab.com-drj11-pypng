@@ -10,7 +10,8 @@ Why Use PyPNG?
 - read/write all PNG bitdepths (yes, including 16 bit!) and colour modes;
 - support for ``sBIT`` chunk;
 - support for many other PNG chunk types;
-- convert to/from 1-, 2-, 3-, 4- channel NetPBM PAM files;
+- convert to/from 1-, 2-, 3-, 4- channel NetPBM PAM files (with
+  a command line utility);
 - fun command line utilities.
 
 Conversion to and from PAM files means that on the command line,
