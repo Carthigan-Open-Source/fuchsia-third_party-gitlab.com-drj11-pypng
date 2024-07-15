@@ -131,48 +131,29 @@ Say we want to produce a PNG image with 1 row of 8 pixels, with all the
 colours from a 3‑bit colour system (with 1‑bit for each channel;
 such systems were common on 8‑bit micros from the 1980s).
 
-We produce all possible 3‑bit numbers:
+We want 8 triples ``(R, G, B)``: ``0 0 0``, ``0 0 1``, ``0 1 0``.
+``itertools`` to the rescue! That's::
 
->>> list(range(8))
-[0, 1, 2, 3, 4, 5, 6, 7]
+  >>> list(itertools.product([0,1], repeat=3))
+  [(0, 0, 0), (0, 0, 1), (0, 1, 0), (0, 1, 1), (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1)]
 
-We can convert each number into an RGB triple by assigning bit 0 to
-blue, bit 1 to red, bit 2 to green (the convention used by a certain
-8‑bit micro):
 
->>> [(bool(x&2), bool(x&4), bool(x&1)) for x in _]
-[(False, False, False), (False, False, True), (True, False, False),
-(True, False, True), (False, True, False), (False, True, True), (True,
-True, False), (True, True, True)]
-
-(later on we will convert False into 0, and True into 255, so don't
-worry about that just yet).  Here we have each pixel as a tuple.  We
-want to flatten the pixels so that we have just one row.  In other words
-instead of [(R,G,B), (R,G,B), ...] we want [R,G,B,R,G,B,...].  It turns
+Here we have each pixel as a tuple.
+We want to flatten the pixels so that we have just one row.  In other words
+instead of ``[(R,G,B), (R,G,B), ...]`` we want ``[R,G,B,R,G,B,...]``.
+``itertools`` again to the rescue! it turns
 out that ``itertools.chain(*...)`` is just what we need:
 
->>> list(itertools.chain(*_))
-[False, False, False, False, False, True, True, False, False, True,
-False, True, False, True, False, False, True, True, True, True, False,
-True, True, True]
+  >>> pixels = itertools.product([0,1], repeat=3)
+  >>> list(itertools.chain(*pixels))
+  [0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1]
 
 Note that the ``list`` is not necessary, we can usually use the iterator
 directly instead.  I just used ``list`` here so we can see the result.
+Now we can pass a single row image to `png.from_array`:
 
-Now to convert False to 0 and True to 255 we can multiply by 255
-(Python use's Iverson's convention, so ``False==0``, ``True==1``).
-We could do that with ``map(lambda x:255*x, _)``. Or, we could use a
-"magic" bound method:
-
->>> list(map((255).__mul__, _))
-[0, 0, 0, 0, 0, 255, 255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255,
-255, 255, 0, 255, 255, 255]
-
-Now we write the PNG file out:
-
->>> p=_
->>> f=open('speccy.png', 'wb')
->>> w.write(f, [p]) ; f.close()
+  >>> row = list(itertools.chain(*itertools.product([0,1], repeat=3)))
+  >>> png.from_array([row], "RGB;1").save("rgb.png")
 
 
 Random Colour
