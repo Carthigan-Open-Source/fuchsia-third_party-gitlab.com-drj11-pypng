@@ -159,7 +159,9 @@ Now we can pass a single row image to `png.from_array`:
 Random Colour
 ^^^^^^^^^^^^^
 
-(an example suggested by https://github.com/SuperArcherG)
+The previous example show a powerful technique: programmatically
+computing each pixel.
+We continue the theme here. This example is suggested by https://github.com/SuperArcherG)
 
 A 64×64 tile with randomly selected RGB colours is written to
 the file ``random.png``. ::
