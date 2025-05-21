@@ -103,7 +103,7 @@ X deleted setup.py)
 
 Make a record in ``release/index.txt``
 
-Consider adding dist artefacts to `dist` branch
+Consider adding dist artefacts to `dist` branch; in the `dist/` directory.
 
 
 # END
