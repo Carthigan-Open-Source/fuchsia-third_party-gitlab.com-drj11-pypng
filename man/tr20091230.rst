@@ -116,7 +116,7 @@ Here's an example: ::
   for row in png.Reader('testRGBA.png').asDirect()[2]:
       row[3::4].tofile(rawfile)
 
-This write out the alpha channel of the file ``testRGBA.png`` to the file
+This writes out the alpha channel of the file ``testRGBA.png`` to the file
 ``rawfile`` (the alpha channel is written out as a raw sequence of
 bytes).  This code is a little bit naughty, it assumes that each row is
 a Python ``array.array`` instance.  Whilst this is not documented, it's
