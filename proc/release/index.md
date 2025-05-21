@@ -70,8 +70,8 @@ Build a wheel file:
 It's possible at this point that you might want to smoke-test the actual
 release binary.  Let's assume that the release binary is good to go.
 
-Maybe use `python -m build` also/instead. It appears to make
-source dist tarfiles and wheels and put them in `dist/`
+Maybe use `python -m build` also/instead (a third party module).
+It appears to make source dist tarfiles and wheels and put them in `dist/`
 
 cd back into your main development directory::
 
