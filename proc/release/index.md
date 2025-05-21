@@ -31,6 +31,7 @@ z is the patch number (typically 0, unless you make more than
 one release a day).
 
 Edit ``code/png.py`` and ``setup.cfg`` for new version number.
+Also ``man/ca.rst``.
 
 Get release notes into ``README.md`` somehow.
 

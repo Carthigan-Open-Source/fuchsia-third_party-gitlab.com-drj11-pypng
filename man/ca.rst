@@ -5,7 +5,7 @@ Why Use PyPNG?
 ==============
 
 - PyPNG is pure Python;
-- install with pip: ``python -m pip install git+https://gitlab.com/drj11/pypng@pypng-0.20231004.0``;
+- install with pip: ``python -m pip install git+https://gitlab.com/drj11/pypng@pypng-0.20250521.0``;
 - install by copying ``code/png.py``;
 - read/write all PNG bitdepths (yes, including 16 bit!) and colour modes;
 - support for ``sBIT`` chunk;

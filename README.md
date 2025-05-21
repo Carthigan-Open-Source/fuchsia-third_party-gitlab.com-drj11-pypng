@@ -37,7 +37,7 @@ It requires Python 3.5 or any compatible higher version.
 
 To install PyPNG package via pip use:
 
-    python -m pip install git+https://gitlab.com/drj11/pypng@pypng-0.20231004.0
+    python -m pip install git+https://gitlab.com/drj11/pypng@pypng-0.20250521.0
 
 After install use
 
@@ -71,7 +71,7 @@ your current directory:
 (For issues see https://gitlab.com/drj11/pypng/-/issues/ )
 
 
-### Release (the next)
+### Release 0.20250521.0
 
 Fix `pricolpng` and `prirowpng` so that
 they can process PNG files with transparency (`tRNS` chunk).
