@@ -131,7 +131,7 @@ Say we want to produce a PNG image with 1 row of 8 pixels, with all the
 colours from a 3‑bit colour system (with 1‑bit for each channel;
 such systems were common on 8‑bit micros from the 1980s).
 
-We want 8 triples ``(R, G, B)``: ``0 0 0``, ``0 0 1``, ``0 1 0``.
+We want 8 ``(R, G, B)`` triples: ``0 0 0``, ``0 0 1``, ``0 1 0``, and so on.
 ``itertools`` to the rescue! That's::
 
   >>> list(itertools.product([0,1], repeat=3))
