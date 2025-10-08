@@ -47,6 +47,7 @@ def rescale_1(out, im, xf, yf):
 
     w = png.Writer(**info)
     w.write(out, iterscale())
+    out.flush()
 
 
 def resize(d, xf, yf):
