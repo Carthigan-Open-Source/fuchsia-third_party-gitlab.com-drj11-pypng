@@ -70,6 +70,11 @@ your current directory:
 
 (For issues see https://gitlab.com/drj11/pypng/-/issues/ )
 
+### Release The Next
+
+The FormatError Exception for an invalid signature now
+reports the found invalid signature.
+
 
 ### Release 0.20250521.0
 
