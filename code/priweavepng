@@ -134,7 +134,7 @@ def weave(out, args):
     alpha = out_channels in (2, 4)
     greyscale = out_channels in (1, 2)
 
-    bitdepth = tuple(image.info["bitdepth"] for image in images)
+    bitdepth = tuple(channel_map[outch].bitdepth for outch in args.channel)
     arraytype = "BH"[max(bitdepth) > 8]
 
     size = [image.info["size"] for image in images]
