@@ -75,6 +75,12 @@ your current directory:
 The FormatError Exception for an invalid signature now
 reports the found invalid signature.
 
+Fix a bitdepth bug in `priweavepng` that manifested in either:
+silently producing working PNG files with incorrect bitdepths (and
+therefore channel values);
+or, crashing when the number of input files was larger than the
+number of output channels (a somewhat contrived case).
+
 
 ### Release 0.20250521.0
 
