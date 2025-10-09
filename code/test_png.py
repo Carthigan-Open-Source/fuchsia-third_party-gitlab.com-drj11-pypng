@@ -1168,7 +1168,6 @@ class Test(unittest.TestCase):
                 "skipping test directory; is python on PATH Python 2? (On OS X consider adding /usr/local/opt/python/libexec/bin to PATH)"
             )
 
-        runs = []
         for path in sorted(glob.glob(test_path + "/*")):
             if not os.access(path, os.X_OK):
                 # Skip non-executables (probably fixtures?)
