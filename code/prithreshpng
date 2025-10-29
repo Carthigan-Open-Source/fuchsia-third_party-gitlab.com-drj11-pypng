@@ -1,8 +1,13 @@
 #!/usr/bin/env python
 
 # prithreshpng
+# prithreshpng l.png r.png
 # Threshold one image against another.
 # Output a 1-bit per channel PNG, where l <= r
+
+"""
+Threshold: output is 1 when left-input <= right-input.
+"""
 
 import collections
 
@@ -10,17 +15,12 @@ from array import array
 
 import png
 
-"""
-prithreshpng file1.png file2.png
-
-The `prithreshpng` tool compares channels from the input images.
-"""
-
 Image = collections.namedtuple("Image", "rows info")
 
 
 class Error(Exception):
     pass
+
 
 class ImageError(Error):
     pass
@@ -37,7 +37,7 @@ def thresh(out, args):
 
     if len(paths) != 2:
         raise Error("Required input is missing.")
-    
+
     images = []
 
     for image_index, path in enumerate(paths):
@@ -94,7 +94,7 @@ def main(argv=None):
         argv = sys.argv
     argv = argv[1:]
 
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", nargs=2)
     args = parser.parse_args(argv)
 
